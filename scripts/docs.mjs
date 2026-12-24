@@ -52,6 +52,20 @@ async function installTrunkBinary() {
   return true;
 }
 
+// Node's spawn does not always resolve rustup the way a shell does on Windows.
+function rustupCommand() {
+  if (process.platform === 'win32') {
+    try {
+      const found = execFileSync('where.exe', ['rustup'], { cwd: root, encoding: 'utf8' })
+        .trim()
+        .split(/\r?\n/)
+        .find(p => p && !p.endsWith('.cmd') && !p.endsWith('.bat'));
+      if (found) return found;
+    } catch {}
+  }
+  return 'rustup';
+}
+
 // Checks the rustc Cargo will actually use, not just rustup's bookkeeping.
 function wasmTargetInstalled() {
   try {
@@ -66,22 +80,22 @@ function wasmTargetInstalled() {
 }
 
 async function setup() {
+  const rustup = rustupCommand();
   // A separate Homebrew rustc can shadow the rustup target used by Cargo.
   try {
-    const rustc = execFileSync('rustup', ['which', 'rustc'], { cwd: root, encoding: 'utf8' }).trim();
+    const rustc = execFileSync(rustup, ['which', 'rustc'], { cwd: root, encoding: 'utf8' }).trim();
     env.PATH = [dirname(rustc), env.PATH].join(delimiter);
-    const targets = execFileSync('rustup', ['target', 'list', '--installed'], { cwd: root, encoding: 'utf8' });
-    if (!targets.includes('wasm32-unknown-unknown')) run('rustup', ['target', 'add', 'wasm32-unknown-unknown']);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
   if (!wasmTargetInstalled()) {
     try {
-      run('rustup', ['target', 'add', 'wasm32-unknown-unknown']);
+      run(rustup, ['target', 'add', 'wasm32-unknown-unknown']);
     } catch {
       throw new Error(
-        'The wasm32-unknown-unknown Rust target is not installed for the active toolchain. ' +
-        'Install Rust via rustup (https://rustup.rs), then run: rustup target add wasm32-unknown-unknown',
+        'Could not install the wasm32-unknown-unknown Rust target.\n' +
+        'Install Rust via rustup (https://rustup.rs), then run:\n' +
+        '  rustup target add wasm32-unknown-unknown',
       );
     }
     if (!wasmTargetInstalled()) {
