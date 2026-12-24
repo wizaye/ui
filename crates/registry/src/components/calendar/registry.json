@@ -1,0 +1,63 @@
+
+{
+  "title": "Calendar",
+  "description": "Display a monthly calendar and allow users to navigate and select dates.",
+  "registryDependencies": ["theme"],
+  "previewHeight": 340,
+  "usage": [
+    "use crate::components::calendar::Calendar;",
+    "Calendar::new(\"calendar\")",
+    "Calendar::new(\"calendar\")\n    .on_select(|date, _, _| {\n        println!(\"Selected: {}\", date);\n    })"
+  ],
+  "demos": [
+    {
+      "id": "single",
+      "title": "Single",
+      "description": "Select a single date and navigate between months.",
+      "previewHeight": 340
+    },
+    {
+      "id": "default_selected",
+      "title": "Initially selected",
+      "description": "Use `.default_selected()` to select a date on first render.",
+      "previewHeight": 340
+    },
+    {
+      "id": "disabled_dates",
+      "title": "Disabled dates",
+      "description": "Use `.disabled()` with a predicate to prevent specific dates from being selected.",
+      "previewHeight": 340
+    },
+    {
+      "id": "date_constraints",
+      "title": "Date constraints",
+      "description": "Use `.min_date()` and `.max_date()` to restrict selectable dates.",
+      "previewHeight": 340
+    },
+    {
+      "id": "monday_first",
+      "title": "Monday first",
+      "description": "Use `.monday_first(true)` to start each week on Monday.",
+      "previewHeight": 340
+    },
+    {
+      "id": "outside_days",
+      "title": "Outside days",
+      "description": "Use `.show_outside_days(false)` to hide dates from adjacent months.",
+      "previewHeight": 340
+    }
+  ],
+  "api": {
+    "Calendar::new(id)": "Use a stable, unique ID for each calendar in the view.",
+    ".default_selected(date)": "Set the initially selected date in uncontrolled mode.",
+    ".selected(date)": "Control the selected date from the parent using Option<NaiveDate>.",
+    ".default_month(date)": "Set the initially displayed month.",
+    ".min_date(date)": "Set the earliest selectable date, inclusive.",
+    ".max_date(date)": "Set the latest selectable date, inclusive.",
+    ".disabled(predicate)": "Prevent selection of dates matching the predicate.",
+    ".monday_first(bool)": "Start the week on Monday. Defaults to false.",
+    ".show_outside_days(bool)": "Display dates from adjacent months. Defaults to true.",
+    ".on_select(handler)": "Register a callback invoked when a valid date is selected.",
+    "Keyboard": "Arrow keys navigate dates. Home and End navigate within a week. Page Up and Page Down change months. Enter or Space selects the focused date."
+  }
+}

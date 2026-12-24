@@ -1,0 +1,10 @@
+[workspace]
+
+[package]
+name = "{{name}}"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui = "0.3"
+gpui_platform = { version = "0.3", default-features = false, features = ["runtime_shaders", "font-kit", "wayland", "x11"] }

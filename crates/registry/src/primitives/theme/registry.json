@@ -1,0 +1,12 @@
+{
+  "title": "Theme",
+  "description": "An app-wide light or dark palette for GPUI. It follows the platform appearance until you select a mode.",
+  "registryDependencies": [],
+  "usage": ["use crate::primitives::theme::Theme;", "let colors = Theme::current(cx).palette();"],
+  "api": {
+    "Theme::current(cx)": "Read the current mode in a render method.",
+    "theme.palette()": "Read the background, foreground, surface, border and interaction colors.",
+    "theme.set(cx)": "Set the mode for this application session and refresh all windows. Use Theme::Light or Theme::Dark.",
+    "theme.opposite()": "Return the other mode."
+  }
+}

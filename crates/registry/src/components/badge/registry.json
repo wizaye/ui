@@ -1,0 +1,10 @@
+{
+  "title": "Badge",
+  "description": "Display a short status or category alongside content.",
+  "registryDependencies": ["theme"],
+  "usage": ["use crate::components::badge::Badge;", "Badge::new(\"Published\")"],
+  "api": {
+    "Badge::new(label)": "The visible status or category.",
+    ".variant(BadgeVariant)": "Primary (default), Secondary or Outline."
+  }
+}

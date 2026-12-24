@@ -1,0 +1,13 @@
+[package]
+name = "gpui-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+syn = { version = "2", features = ["full"] }
+toml_edit = "0.25"
+gpui-ui-registry = { path = "../registry", version = "0.1.0", features = ["starter"] }
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,10 @@
+{
+  "title": "Theme Toggle",
+  "description": "Switch between light and dark across GPUI windows. The embedded example also updates the documentation theme.",
+  "registryDependencies": ["theme"],
+  "usage": ["use crate::components::theme_toggle::theme_toggle;", "theme_toggle(\"appearance\", cx)"],
+  "api": {
+    "id": "A stable element ID. Click the control or press Enter or Space while focused to switch modes.",
+    "cx": "The GPUI app context. Read Theme::current(cx).palette() in your own views so they update when the selection changes."
+  }
+}

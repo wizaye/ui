@@ -1,0 +1,21 @@
+[package]
+name = "previews"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gpui.workspace = true
+gpui-ui-registry = { path = "../../crates/registry", features = ["preview"] }
+gpui_platform.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "Window",
+    "MessageEvent",
+    "Element",
+    "Event",
+    "Location",
+    "UrlSearchParams"
+] }

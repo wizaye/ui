@@ -1,0 +1,64 @@
+{
+  "title": "Button",
+  "description": "Trigger an action with a click, Enter or Space.",
+  "registryDependencies": ["theme"],
+  "usage": [
+    "use crate::components::button::{Button, ButtonSize, ButtonVariant};",
+    "Button::new(\"save\", \"Save changes\")\n    .on_click(|_, _, _| println!(\"Saved\"))"
+  ],
+  "demos": [
+    {
+      "id": "size",
+      "title": "Size",
+      "description": "Use Small for dense toolbars, Medium for everyday actions and Large for a prominent next step. Medium is the default."
+    },
+    {
+      "id": "primary",
+      "title": "Primary",
+      "description": "Give the main action in a view the strongest contrast. The default variant works without a call to `.variant()`."
+    },
+    {
+      "id": "outline",
+      "title": "Outline",
+      "description": "Use a border to keep an alternative action visible beside a primary button."
+    },
+    {
+      "id": "secondary",
+      "title": "Secondary",
+      "description": "A muted fill gives a supporting action less weight than the main one."
+    },
+    {
+      "id": "ghost",
+      "title": "Ghost",
+      "description": "Keep a toolbar quiet until the pointer moves over an action. Hover to see the background appear."
+    },
+    {
+      "id": "destructive",
+      "title": "Destructive",
+      "description": "Reserve red for actions that remove data. Ask for confirmation before deleting anything. This example only logs a request."
+    },
+    {
+      "id": "link",
+      "title": "Link",
+      "description": "Use underlined text for a navigation action. The handler decides where to go. This example opens the GPUI documentation."
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Pass `.disabled(true)` while an action is unavailable. The button skips keyboard focus and ignores clicks, even with a handler attached."
+    },
+    {
+      "id": "counter",
+      "title": "Updating state",
+      "description": "Keep the ID stable when the label changes. In a render method, use `window.use_state` for a local count and call `cx.notify()` after each update. Click the button, then press Space to increment it again."
+    }
+  ],
+  "api": {
+    "Button::new(id, label)": "A stable element ID and a visible label. The label also supplies the accessible name.",
+    ".variant(ButtonVariant)": "Primary (default), Secondary, Outline, Ghost, Destructive or Link.",
+    ".size(ButtonSize)": "Small (26 px), Medium (30 px, default) or Large (36 px).",
+    ".on_click(handler)": "Receives the click event, window and app. Without a handler the button is inactive.",
+    ".disabled(bool)": "Suppresses activation and focus. Defaults to false.",
+    "button(id, label, handler)": "Shorthand for a primary button with a click handler."
+  }
+}

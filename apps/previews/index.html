@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>GPUI UI preview</title>
+    <style>html, body { height: 100%; margin: 0; overflow: hidden; }</style>
+    <link data-trunk rel="rust" data-bin="previews">
+    <script>
+      addEventListener("TrunkApplicationStartupFailed", () => {
+        parent.postMessage("gpui:error", location.origin);
+      });
+    </script>
+  </head>
+  <body></body>
+</html>

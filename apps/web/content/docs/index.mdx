@@ -1,0 +1,56 @@
+---
+title: Getting started
+description: Try GPUI components in the browser and copy their Rust source into your desktop app.
+---
+
+## Choose a component
+
+Try the [Button](/docs/components/button) counter or expand a panel in the
+[Accordion](/docs/components/accordion). Open **Code** on a demo to see the
+Rust behind it. Each page includes the source files and
+module declarations you need for a GPUI 0.3 project.
+
+## Install the CLI
+
+Each guide has **CLI** and **Manual** installation tabs. To use the CLI,
+run this once from the GPUI UI repository root with stable Rust. Make sure
+Cargo's bin directory is on your PATH.
+
+```sh
+cargo install --locked --path crates/cli
+gpui-ui list
+```
+
+In your app's package directory, add one or more items together.
+
+```sh
+gpui-ui add button theme_toggle
+cargo check
+```
+
+The CLI uses the registry bundled at install time. It registers modules in
+`src/lib.rs` when present, otherwise in `src/main.rs`. For inline modules or
+custom file layouts, use the **Manual** tab to copy the sources and adapt
+the declarations. You can also start a new app with `gpui-ui new my-app`.
+
+## Customize the styling
+
+Choose a [Button](/docs/components/button) variant for an action or a
+[Badge](/docs/components/badge) for a status. Each component owns its styling
+and reads colors from the shared theme. Edit the copied Rust files in your app.
+
+## Switch themes
+
+Try the [Theme Toggle](/docs/components/theme_toggle). In a desktop app it
+changes the palette for all windows in the current session. Use
+`Theme::current(cx).palette()` in your render method to style your own views.
+The [Theme primitive](/docs/primitives/theme) starts with the platform appearance.
+
+On this site, switching the preview also changes the docs. The sidebar switch
+updates live previews without resetting their state.
+
+## Browse the registry
+
+The [registry index](/r/index.json) lists every component and primitive.
+Each entry links to a JSON file with its Rust source and required registry files.
+If your project already has a primitive, reuse it across components.

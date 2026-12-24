@@ -1,0 +1,7 @@
+target/
+node_modules/
+.DS_Store
+apps/web/public/previews/
+apps/web/public/r/
+apps/web/content/docs/components/
+apps/web/content/docs/primitives/

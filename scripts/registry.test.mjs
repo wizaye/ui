@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { loadRegistry, publish } from './registry.mjs';
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'gpui-ui-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const group of ['components', 'primitives']) mkdirSync(join(dir, group));
+  function add(name, dependencies = [], group = 'primitives') {
+    const path = join(dir, group, name);
+    mkdirSync(path, { recursive: true });
+    writeFileSync(join(path, 'registry.json'), JSON.stringify({
+      title: name, description: name, registryDependencies: dependencies,
+    }));
+    writeFileSync(join(path, name + '.rs'), 'pub fn ' + name + '() {}');
+    if (group === 'components') writeFileSync(join(path, 'example.rs'), 'pub struct View;');
+  }
+  return { dir, add };
+}
+
+test('publishes the same source for docs, downloads and shared dependencies', t => {
+  const { dir, add } = fixture(t);
+  add('base');
+  add('first', ['base']);
+  add('second', ['base']);
+  add('demo', ['first', 'second'], 'components');
+  publish(loadRegistry(dir), dir);
+  const page = readFileSync(join(dir, 'content/docs/components/demo.mdx'), 'utf8');
+  const json = JSON.parse(readFileSync(join(dir, 'public/r/demo.json')));
+  assert.deepEqual(json.files.map(f => f.path), [
+    'src/primitives/base.rs', 'src/primitives/first.rs', 'src/primitives/second.rs', 'src/components/demo.rs',
+  ]);
+  const [automatic, manual] = page.split('<Tab value="Manual">');
+  assert.ok(automatic.includes('<Tab value="CLI">'));
+  assert.ok(automatic.includes('gpui-ui add demo'));
+  assert.ok(manual.includes('cargo add gpui@0.3'));
+  for (const file of json.files) {
+    assert.ok(manual.includes(file.path));
+    assert.ok(manual.includes(file.content));
+    assert.ok(!automatic.includes(file.content));
+  }
+  const primitive = readFileSync(join(dir, 'content/docs/primitives/base.mdx'), 'utf8');
+  assert.ok(primitive.includes('gpui-ui add base'));
+  assert.ok(!primitive.includes('pub mod components;'));
+  assert.ok(page.includes(json.example));
+  assert.ok(page.includes('<ComponentPreview name="demo"'));
+  rmSync(join(dir, 'components/demo'), { recursive: true });
+  publish(loadRegistry(dir), dir);
+  assert.equal(existsSync(join(dir, 'public/r/demo.json')), false);
+  assert.equal(existsSync(join(dir, 'content/docs/components/demo.mdx')), false);
+});
+
+test('rejects missing, cyclic and duplicate dependencies by name', t => {
+  const { dir, add } = fixture(t);
+  add('a', ['b']);
+  assert.throws(() => loadRegistry(dir), /missing registry dependency b/);
+  add('b', ['a']);
+  assert.throws(() => loadRegistry(dir), /cycle/);
+  add('a', [], 'components');
+  assert.throws(() => loadRegistry(dir), /duplicate registry name/);
+});
+
+test('component guides separate installation, usage and the full example', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  for (const item of items.filter(i => i.type === 'component')) {
+    const page = readFileSync(join(dir, 'content/docs/components', item.name + '.mdx'), 'utf8');
+    const [install, usage] = page.split('## Usage');
+    assert.match(install, /## Installation\s+<Tabs className="install-tabs"/);
+    assert.match(install, /<Tab value="CLI">\s+```sh\ngpui-ui add /);
+    assert.ok(install.endsWith('</Tabs>\n\n'));
+    assert.ok(item.usage.length);
+    for (const snippet of item.usage) assert.ok(usage.includes(snippet));
+    assert.ok(usage.includes('<summary>View full example</summary>'));
+    assert.ok(usage.includes('## API reference'));
+    assert.equal(page.split(item.example.trim()).length, 2);
+  }
+  assert.deepEqual(items.find(i => i.name === 'button').files.map(f => f.path),
+    ['src/primitives/theme.rs', 'src/components/button.rs']);
+});
+
+test('button sections pair a preview with its actual Rust expression in order', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  const button = items.find(item => item.name === 'button');
+  const page = readFileSync(join(dir, 'content/docs/components/button.mdx'), 'utf8');
+  assert.deepEqual(button.demos.map(d => d.id), [
+    'size', 'primary', 'outline', 'secondary', 'ghost', 'destructive', 'link', 'disabled', 'counter',
+  ]);
+  let previous = page.indexOf('## Usage');
+  for (const demo of button.demos) {
+    const index = page.indexOf('## ' + demo.title + '\n');
+    assert.ok(index > previous);
+    previous = index;
+    const section = page.slice(index).split('\n## ')[0];
+    assert.ok(section.includes(`<ComponentPreview name="button/${demo.id}"`));
+    assert.ok(section.includes('<summary>Code</summary>'));
+    assert.ok(section.includes(demo.source.trim()));
+  }
+  assert.ok(previous < page.indexOf('## API reference'));
+});
+
+test('invalid demo paths and duplicates are rejected', t => {
+  const { dir, add } = fixture(t);
+  add('sample', [], 'components');
+  const folder = join(dir, 'components/sample');
+  const path = join(folder, 'registry.json');
+  const metadata = JSON.parse(readFileSync(path));
+  const demo = { title: 'Size', description: 'Compare sizes', id: '../sample' };
+  writeFileSync(path, JSON.stringify({ ...metadata, demos: [demo] }));
+  assert.throws(() => loadRegistry(dir), /Invalid or duplicate demo/);
+  demo.id = 'size';
+  mkdirSync(join(folder, 'demos'));
+  writeFileSync(join(folder, 'demos/size.rs'), 'gpui::div()');
+  writeFileSync(path, JSON.stringify({ ...metadata, demos: [demo, demo] }));
+  assert.throws(() => loadRegistry(dir), /duplicate demo/);
+});
+
+test('accordion guides reserve space for expanded panels without installing demo files', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  const accordion = items.find(item => item.name === 'accordion');
+  const page = readFileSync(join(dir, 'content/docs/components/accordion.mdx'), 'utf8');
+  assert.deepEqual(accordion.files.map(f => f.path),
+    ['src/primitives/theme.rs', 'src/components/accordion.rs']);
+  assert.match(page, /name="accordion" version="local" height=\{292\}/);
+  for (const demo of accordion.demos) {
+    assert.ok(page.includes(`name="accordion/${demo.id}" version="local" compact height={${demo.previewHeight}}`));
+    assert.ok(page.includes(demo.source.trim()));
+  }
+});

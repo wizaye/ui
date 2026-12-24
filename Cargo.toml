@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/*",
+    "apps/showcase",
+    "apps/previews"
+]
+
+default-members = ["crates/cli", "crates/registry"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+gpui = "0.3"
+gpui_platform = { version = "0.3", default-features = false, features = ["runtime_shaders", "font-kit", "wayland", "x11"] }

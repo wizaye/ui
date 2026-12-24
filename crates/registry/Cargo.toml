@@ -1,0 +1,16 @@
+[package]
+name = "gpui-ui-registry"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chrono = { version = "0.4.46", optional = true }
+gpui = { workspace = true, optional = true }
+
+[features]
+preview = ["dep:gpui", "dep:chrono"]
+starter = []
+
+[build-dependencies]
+serde_json = "1"
