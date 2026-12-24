@@ -1,6 +1,9 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, watch } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { loadRegistry, publish, root, web } from './registry.mjs';
 import { preparePreviewAssets } from './preview-assets.mjs';
 
@@ -10,11 +13,46 @@ const tools = join(root, 'target/tools');
 const bin = join(tools, 'bin');
 env.PATH = [bin, env.PATH].join(delimiter);
 
+const TRUNK_VERSION = '0.22.3';
+
 function run(cmd, args, cwd = root) {
   execFileSync(cmd, args, { cwd, env, stdio: 'inherit' });
 }
 
-function setup() {
+function trunkTarget() {
+  const arch = { arm64: 'aarch64', x64: 'x86_64' }[process.arch];
+  if (!arch) return null;
+  if (process.platform === 'darwin') return `${arch}-apple-darwin`;
+  if (process.platform === 'win32') return `${arch}-pc-windows-msvc`;
+  if (process.platform === 'linux') {
+    const gnu = Boolean(process.report?.getReport()?.header?.glibcVersionRuntime);
+    return `${arch}-unknown-linux-${gnu ? 'gnu' : 'musl'}`;
+  }
+  return null;
+}
+
+// Prebuilt binaries avoid a 10-30 minute `cargo install` on first run.
+async function installTrunkBinary() {
+  const target = trunkTarget();
+  if (!target) return false;
+  const ext = process.platform === 'win32' ? 'zip' : 'tar.gz';
+  const base = `https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-${target}`;
+  const archive = join(tools, `trunk.${ext}`);
+  console.log(`Downloading Trunk ${TRUNK_VERSION} for ${target}…`);
+  const res = await fetch(`${base}.${ext}`, { redirect: 'follow' });
+  if (!res.ok || !res.body) throw new Error(`Trunk download failed: HTTP ${res.status}`);
+  await pipeline(Readable.fromWeb(res.body), createWriteStream(archive));
+  const sum = await fetch(`${base}.${ext}.sha256`);
+  const expected = (await sum.text()).trim().split(/\s+/)[0];
+  const actual = createHash('sha256').update(readFileSync(archive)).digest('hex');
+  if (actual !== expected) throw new Error('Trunk checksum mismatch');
+  mkdirSync(bin, { recursive: true });
+  execFileSync('tar', ['-xf', archive, '-C', bin]);
+  rmSync(archive);
+  return true;
+}
+
+async function setup() {
   // A separate Homebrew rustc can shadow the rustup target used by Cargo.
   try {
     const rustc = execFileSync('rustup', ['which', 'rustc'], { cwd: root, encoding: 'utf8' }).trim();
@@ -24,10 +62,14 @@ function setup() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  if (!env.PATH.split(delimiter).some(p => existsSync(join(p, process.platform === 'win32' ? 'trunk.exe' : 'trunk')))) {
-    console.log('Installing Trunk into target/tools for this workspace…');
-    run('cargo', ['install', '--locked', '--root', tools, '--version', '0.22.3', 'trunk']);
+  if (env.PATH.split(delimiter).some(p => existsSync(join(p, process.platform === 'win32' ? 'trunk.exe' : 'trunk')))) return;
+  try {
+    if (await installTrunkBinary()) return;
+  } catch (error) {
+    console.warn(`Prebuilt Trunk unavailable (${error.message}); building from source…`);
   }
+  console.log('Installing Trunk into target/tools for this workspace…');
+  run('cargo', ['install', '--locked', '--root', tools, '--version', TRUNK_VERSION, 'trunk']);
 }
 
 let compiledExamples;
@@ -51,7 +93,7 @@ function build(rebuildPreview = true) {
 }
 
 if (!['check', 'registry', 'dev', 'build'].includes(mode)) throw new Error('Expected check, registry, dev or build');
-if (mode === 'dev' || mode === 'build') setup();
+if (mode === 'dev' || mode === 'build') await setup();
 build();
 
 if (mode === 'dev' || mode === 'build') {
