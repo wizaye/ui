@@ -57,6 +57,9 @@ path. If port 3000 is taken, Next.js prints the alternate port — use that one.
   export PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
   ```
 
+- **"wasm32-unknown-unknown target is not installed"** — Rust is present but
+  not managed by rustup, or rustup isn't on PATH. Install Rust from
+  <https://rustup.rs>, then run `rustup target add wasm32-unknown-unknown`.
 - **Preview is blank or stale** — check the `pnpm dev` terminal for the first
   Cargo or Trunk error; Rust edits rebuild automatically after a short delay.
 

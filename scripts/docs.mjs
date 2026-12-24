@@ -52,6 +52,19 @@ async function installTrunkBinary() {
   return true;
 }
 
+// Checks the rustc Cargo will actually use, not just rustup's bookkeeping.
+function wasmTargetInstalled() {
+  try {
+    const libdir = execFileSync(
+      'rustc', ['--print', 'target-libdir', '--target', 'wasm32-unknown-unknown'],
+      { cwd: root, env, encoding: 'utf8' },
+    ).trim();
+    return existsSync(libdir);
+  } catch {
+    return false;
+  }
+}
+
 async function setup() {
   // A separate Homebrew rustc can shadow the rustup target used by Cargo.
   try {
@@ -61,6 +74,19 @@ async function setup() {
     if (!targets.includes('wasm32-unknown-unknown')) run('rustup', ['target', 'add', 'wasm32-unknown-unknown']);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
+  }
+  if (!wasmTargetInstalled()) {
+    try {
+      run('rustup', ['target', 'add', 'wasm32-unknown-unknown']);
+    } catch {
+      throw new Error(
+        'The wasm32-unknown-unknown Rust target is not installed for the active toolchain. ' +
+        'Install Rust via rustup (https://rustup.rs), then run: rustup target add wasm32-unknown-unknown',
+      );
+    }
+    if (!wasmTargetInstalled()) {
+      throw new Error('wasm32-unknown-unknown is still missing after `rustup target add`');
+    }
   }
   if (env.PATH.split(delimiter).some(p => existsSync(join(p, process.platform === 'win32' ? 'trunk.exe' : 'trunk')))) return;
   try {
