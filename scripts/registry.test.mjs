@@ -68,19 +68,22 @@ test('component guides separate installation, usage and the full example', t => 
   const items = loadRegistry();
   publish(items, dir);
   for (const item of items.filter(i => i.type === 'component')) {
-    const page = readFileSync(join(dir, 'content/docs/components', item.name + '.mdx'), 'utf8');
+    const route = item.name === 'theme_toggle' ? 'theming' : 'components/' + item.name;
+    const page = readFileSync(join(dir, 'content/docs', route + '.mdx'), 'utf8');
     const [install, usage] = page.split('## Usage');
     assert.match(install, /## Installation\s+<Tabs className="install-tabs"/);
-    assert.match(install, /<Tab value="CLI">\s+```sh\ngpui-ui add /);
+    assert.match(install, /<Tab value="CLI">\s+<div className="install-command">\s+```sh\ngpui-ui add /);
     assert.ok(install.endsWith('</Tabs>\n\n'));
     assert.ok(item.usage.length);
     for (const snippet of item.usage) assert.ok(usage.includes(snippet));
-    assert.ok(usage.includes('<summary>View full example</summary>'));
+    const preview = install.split('## Installation')[0];
+    assert.ok(preview.includes(item.example.trim()));
+    assert.ok(preview.includes('<ExpandableCode>'));
     assert.ok(usage.includes('## API reference'));
     assert.equal(page.split(item.example.trim()).length, 2);
   }
   assert.deepEqual(items.find(i => i.name === 'button').files.map(f => f.path),
-    ['src/primitives/theme.rs', 'src/components/button.rs']);
+    ['src/primitives/theme.rs', 'src/primitives/motion.rs', 'src/components/button.rs']);
 });
 
 test('button sections pair a preview with its actual Rust expression in order', t => {
@@ -90,8 +93,11 @@ test('button sections pair a preview with its actual Rust expression in order', 
   const button = items.find(item => item.name === 'button');
   const page = readFileSync(join(dir, 'content/docs/components/button.mdx'), 'utf8');
   assert.deepEqual(button.demos.map(d => d.id), [
-    'size', 'primary', 'outline', 'secondary', 'ghost', 'destructive', 'link', 'disabled', 'counter',
+    'size', 'primary', 'outline', 'secondary', 'ghost', 'destructive', 'link',
+    'icon', 'with_icon', 'rounded', 'spinner', 'button_group', 'as_link', 'rtl', 'disabled', 'counter',
   ]);
+  assert.match(button.example, /icon_only\(arrow_up\(\)\)/);
+  assert.doesNotMatch(button.example, /count|Press any button/);
   let previous = page.indexOf('## Usage');
   for (const demo of button.demos) {
     const index = page.indexOf('## ' + demo.title + '\n');
@@ -99,7 +105,8 @@ test('button sections pair a preview with its actual Rust expression in order', 
     previous = index;
     const section = page.slice(index).split('\n## ')[0];
     assert.ok(section.includes(`<ComponentPreview name="button/${demo.id}"`));
-    assert.ok(section.includes('<summary>Code</summary>'));
+    assert.ok(section.includes('<ExpandableCode>'));
+    assert.ok(section.includes('```rust'));
     assert.ok(section.includes(demo.source.trim()));
   }
   assert.ok(previous < page.indexOf('## API reference'));
@@ -128,10 +135,43 @@ test('accordion guides reserve space for expanded panels without installing demo
   const accordion = items.find(item => item.name === 'accordion');
   const page = readFileSync(join(dir, 'content/docs/components/accordion.mdx'), 'utf8');
   assert.deepEqual(accordion.files.map(f => f.path),
-    ['src/primitives/theme.rs', 'src/components/accordion.rs']);
-  assert.match(page, /name="accordion" version="local" height=\{292\}/);
+    ['src/primitives/theme.rs', 'src/primitives/motion.rs', 'src/components/accordion.rs']);
+  assert.match(page, /name="accordion" version="local" height=\{300\}/);
+  assert.ok(page.includes('## Composition'));
+  assert.deepEqual(accordion.demos.map(d => d.id),
+    ['single', 'multiple', 'disabled', 'borders', 'card', 'rtl', 'default_open']);
   for (const demo of accordion.demos) {
     assert.ok(page.includes(`name="accordion/${demo.id}" version="local" compact height={${demo.previewHeight}}`));
     assert.ok(page.includes(demo.source.trim()));
+  }
+});
+
+test('Calendar publishes its Cargo dependency in JSON and manual setup', t => {
+  const { dir } = fixture(t);
+  publish(loadRegistry(), dir);
+  const item = JSON.parse(readFileSync(join(dir, 'public/r/calendar.json')));
+  assert.deepEqual(item.dependencies, { gpui: '0.3', chrono: '0.4.46' });
+  const page = readFileSync(join(dir, 'content/docs/components/calendar.mdx'), 'utf8');
+  assert.ok(page.includes('cargo add gpui@0.3 chrono@0.4.46'));
+});
+
+test('theming replaces the component page and installs the shared switch', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  const guide = readFileSync(join(dir, 'content/docs/theming.mdx'), 'utf8');
+  assert.ok(guide.includes('## Theme toggle'));
+  assert.ok(guide.includes('gpui-ui add theme_toggle'));
+  assert.ok(guide.includes('<ComponentPreview name="theme_toggle"'));
+  assert.equal(existsSync(join(dir, 'content/docs/components/theme_toggle.mdx')), false);
+  const toggle = JSON.parse(readFileSync(join(dir, 'public/r/theme_toggle.json')));
+  assert.deepEqual(toggle.files.map(file => file.path), [
+    'src/primitives/theme.rs', 'src/primitives/motion.rs',
+    'src/components/switch.rs', 'src/components/theme_toggle.rs',
+  ]);
+  for (const name of ['switch', 'checkbox', 'progress']) {
+    const page = readFileSync(join(dir, 'content/docs/components', name + '.mdx'), 'utf8');
+    assert.ok(page.includes('gpui-ui add ' + name));
+    assert.ok(page.includes('/docs/installation#install-the-cli'));
   }
 });

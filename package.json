@@ -5,9 +5,10 @@
   "license": "MIT",
   "packageManager": "pnpm@10.18.1",
   "scripts": {
+    "setup": "node scripts/docs.mjs setup",
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
-    "test": "node --test scripts/*.test.mjs && cargo test --locked && pnpm --filter web types:check",
+    "test": "node --test scripts/*.test.mjs && node scripts/docs.mjs test && pnpm --filter web types:check",
     "registry:build": "node scripts/docs.mjs registry",
     "registry:check": "node scripts/docs.mjs check"
   }

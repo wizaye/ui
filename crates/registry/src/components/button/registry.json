@@ -1,64 +1,109 @@
 {
   "title": "Button",
-  "description": "Trigger an action with a click, Enter or Space.",
-  "registryDependencies": ["theme"],
+  "description": "Display a button with a label, an icon, or both.",
+  "registryDependencies": [
+    "theme",
+    "motion"
+  ],
   "usage": [
-    "use crate::components::button::{Button, ButtonSize, ButtonVariant};",
+    "use crate::components::button::{Button, ButtonSize, ButtonVariant, arrow_up};",
     "Button::new(\"save\", \"Save changes\")\n    .on_click(|_, _, _| println!(\"Saved\"))"
   ],
   "demos": [
     {
       "id": "size",
       "title": "Size",
-      "description": "Use Small for dense toolbars, Medium for everyday actions and Large for a prominent next step. Medium is the default."
+      "description": "Choose a height of 24, 28, 32 or 36 px. Icon buttons use the same width and height."
     },
     {
       "id": "primary",
-      "title": "Primary",
-      "description": "Give the main action in a view the strongest contrast. The default variant works without a call to `.variant()`."
+      "title": "Default",
+      "description": "Use the default primary style for the main action."
     },
     {
       "id": "outline",
       "title": "Outline",
-      "description": "Use a border to keep an alternative action visible beside a primary button."
+      "description": "Use a border for an alternative action."
     },
     {
       "id": "secondary",
       "title": "Secondary",
-      "description": "A muted fill gives a supporting action less weight than the main one."
+      "description": "Use a muted fill for a supporting action."
     },
     {
       "id": "ghost",
       "title": "Ghost",
-      "description": "Keep a toolbar quiet until the pointer moves over an action. Hover to see the background appear."
+      "description": "Show a background only on hover."
     },
     {
       "id": "destructive",
       "title": "Destructive",
-      "description": "Reserve red for actions that remove data. Ask for confirmation before deleting anything. This example only logs a request."
+      "description": "Use red text on a tinted background for actions like deleting a file."
     },
     {
       "id": "link",
       "title": "Link",
-      "description": "Use underlined text for a navigation action. The handler decides where to go. This example opens the GPUI documentation."
+      "description": "Underline the label on hover. Attach a handler to navigate."
+    },
+    {
+      "id": "icon",
+      "title": "Icon",
+      "description": "Keep a descriptive label for screen readers when showing only an icon."
+    },
+    {
+      "id": "with_icon",
+      "title": "With Icon",
+      "description": "Use `.leading()` or `.trailing()` to place a GPUI element beside the label."
+    },
+    {
+      "id": "rounded",
+      "title": "Rounded",
+      "description": "Use `.rounded_full()` for a circular icon button or a pill-shaped text button."
+    },
+    {
+      "id": "spinner",
+      "title": "Spinner",
+      "description": "Disable the action while work is in progress. This example draws a rotating arc without any assets."
+    },
+    {
+      "id": "button_group",
+      "title": "Button Group",
+      "description": "Join adjacent outline buttons in a row without a gap."
+    },
+    {
+      "id": "as_link",
+      "title": "As Link",
+      "description": "Open an external URL with the GPUI app context."
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "Place the leading icon on the right in a right-to-left layout."
     },
     {
       "id": "disabled",
       "title": "Disabled",
-      "description": "Pass `.disabled(true)` while an action is unavailable. The button skips keyboard focus and ignores clicks, even with a handler attached."
+      "description": "Disabled buttons skip focus and ignore clicks."
     },
     {
       "id": "counter",
       "title": "Updating state",
-      "description": "Keep the ID stable when the label changes. In a render method, use `window.use_state` for a local count and call `cx.notify()` after each update. Click the button, then press Space to increment it again."
+      "description": "Use a stable ID while changing the label. Click the button or focus it and press Enter or Space."
     }
   ],
   "api": {
     "Button::new(id, label)": "A stable element ID and a visible label. The label also supplies the accessible name.",
     ".variant(ButtonVariant)": "Primary (default), Secondary, Outline, Ghost, Destructive or Link.",
-    ".size(ButtonSize)": "Small (26 px), Medium (30 px, default) or Large (36 px).",
-    ".on_click(handler)": "Receives the click event, window and app. Without a handler the button is inactive.",
+    ".size(ButtonSize)": "ExtraSmall (24 px), Small (28 px), Medium (32 px, default) or Large (36 px).",
+    ".on_click(handler)": "Receive the click event, window and app. A button without a handler keeps its normal appearance.",
     ".disabled(bool)": "Suppresses activation and focus. Defaults to false.",
-    "button(id, label, handler)": "Shorthand for a primary button with a click handler."
-  }
+    "button(id, label, handler)": "Shorthand for a primary button with a click handler.",
+    ".icon_only(element)": "Show a square icon and keep the label as the accessible name.",
+    ".leading(element) / .trailing(element)": "Place content before or after the label.",
+    ".rounded_full()": "Round the ends completely.",
+    ".full_width()": "Fill the available width for a text button.",
+    ".joined(left, right)": "Flatten shared edges and overlap adjacent borders.",
+    "arrow_up()": "Draw a 16 px arrow using the current text color."
+  },
+  "previewHeight": 240
 }

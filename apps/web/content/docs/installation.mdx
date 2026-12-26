@@ -1,0 +1,96 @@
+---
+title: Installation
+description: Create a desktop app or add components to an existing GPUI project.
+---
+
+## Set up your platform
+
+Install [rustup](https://rustup.rs/) and Git, then choose your operating system. For desktop apps you can skip the [documentation toolchain](https://github.com/wizaye/ui#local-documentation).
+
+<Tabs items={["Windows", "macOS", "Linux"]} groupId="platform" persist>
+<Tab value="Windows">
+
+Install **Desktop development with C++** with the MSVC tools and Windows 10 or 11 SDK in Visual Studio Installer. Open Developer PowerShell and check the host and linker.
+
+```powershell
+rustup toolchain install stable
+rustc -vV
+where.exe link.exe
+```
+
+The host should end in `-pc-windows-msvc`. The first linker should come from Visual Studio. See [Windows setup](https://gpui.rs/docs/platforms/windows/) for SDK and graphics requirements.
+
+</Tab>
+<Tab value="macOS">
+
+Install Xcode and complete its first launch. Check the active SDK and compiler.
+
+```sh
+rustup toolchain install stable
+xcrun --show-sdk-path
+rustup which rustc
+```
+
+If a standalone Homebrew compiler takes precedence, put rustup first in your shell’s PATH. The starter uses runtime Metal shaders. See [macOS setup](https://gpui.rs/docs/platforms/macos/).
+
+</Tab>
+<Tab value="Linux">
+
+On Debian or Ubuntu, install the development libraries and Rust toolchain.
+
+```sh
+sudo apt update
+sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-dev libxcb1-dev libxkbcommon-x11-dev libvulkan1 libssl-dev
+rustup toolchain install stable
+```
+
+To run an app you need a graphical session and a working graphics driver. See [Linux setup](https://gpui.rs/docs/platforms/linux/) for other distributions.
+
+</Tab>
+</Tabs>
+
+## Install the CLI
+
+From the directory where you keep your projects, run
+
+```sh
+git clone https://github.com/wizaye/ui.git
+cd ui
+cargo install --locked --path crates/cli
+gpui-ui list
+cd ..
+```
+
+If you already have the repository, run the install command from its root. The CLI bundles the registry at build time. Reinstall it after pulling changes.
+
+## Create an app
+
+Choose a minimal window or a working counter. The counter starter includes [Button](/docs/components/button) and its shared primitives.
+
+```sh
+gpui-ui new my-app --template counter
+cd my-app
+cargo run
+```
+
+For an empty starting point, use `gpui-ui new my-app` instead. Edit `src/view.rs` to change the first view.
+
+## Add to an existing app
+
+In the directory containing your app’s `Cargo.toml`, run
+
+```sh
+gpui-ui add checkbox switch progress
+cargo check
+```
+
+Open [Checkbox](/docs/components/checkbox), [Switch](/docs/components/switch) or [Progress](/docs/components/progress) and use the Rust example in your view. Adding files leaves your existing layout intact.
+
+The CLI adds missing Cargo dependencies, including `chrono` for [Calendar](/docs/components/calendar).
+It reuses existing primitives and registers modules in `src/lib.rs` when present, otherwise in `src/main.rs`.
+
+## Manual installation
+
+Open a component guide and select **Manual**. Install missing Cargo dependencies, copy the listed Rust files, then merge the module declarations. Keep any primitives you already customized.
+
+The [registry index](/r/index.json) links to the same source files as JSON. Check [Theming](/docs/theming) to customize colors or add an appearance switch.

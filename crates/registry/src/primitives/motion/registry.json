@@ -1,0 +1,13 @@
+{
+  "title": "Motion",
+  "description": "Animate a change of state with GPUI's frame clock. Reversing direction keeps the current position.",
+  "registryDependencies": [],
+  "usage": [
+    "use crate::primitives::motion::progress;",
+    "let fraction = progress(\"details\", expanded, 200, window, cx);"
+  ],
+  "api": {
+    "progress(id, active, milliseconds, window, cx)": "Call during rendering with a stable ID. Returns 0 when inactive and 1 when active, with eased intermediate values during a transition.",
+    "transition(id, target, milliseconds, window, cx)": "Animate a numeric value with the standard cubic B\u00e9zier curve (0.4, 0, 0.2, 1). The first frame starts at the target."
+  }
+}

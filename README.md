@@ -1,113 +1,132 @@
 # GPUI UI
 
-Rust components for [GPUI](https://gpui.rs) 0.3. Try them in the docs, read
-the source, copy it into your app. The browser preview runs the same Rust
-compiled to WASM.
+Copy Rust components into your [GPUI](https://gpui.rs/docs/) 0.3 app, or start a new desktop project. The native showcase and Fumadocs previews run the same component sources. The browser builds them as WebAssembly.
 
-## Development setup
+| Goal | Start here |
+| --- | --- |
+| Run a desktop example | [Platform setup](#platform-setup), then [native showcase](#native-showcase) |
+| Work on the docs or browser previews | [Local documentation](#local-documentation) |
+| Create an app or add components | [CLI and manual installation](#install-components) |
+| Contribute a component | [Contributing](CONTRIBUTING.md) and [GPUI component guide](crates/registry/GPUI_CONTEXT.md) |
 
-### Prerequisites
+## Platform setup
 
-- **Node.js 22+** and **pnpm 10** — `corepack enable` picks up the pinned version.
-- **Rust stable via [rustup](https://rustup.rs)** — not Homebrew's `rustc`
-  alone. The dev script needs `rustup` on PATH to add the WASM target and to
-  keep a Homebrew compiler from shadowing the toolchain.
-- **Trunk** — optional. `pnpm dev` downloads a prebuilt binary automatically;
-  installing it yourself (`brew install trunk`) just skips that ~8 MB download.
-
-### First-time setup
+Install Git and stable Rust through [rustup](https://rustup.rs/). Run commands from the repository root unless a step changes directory. Rust-only development does not require Node.js, pnpm or Trunk.
 
 ```sh
 git clone https://github.com/wizaye/ui.git
 cd ui
+rustup toolchain install stable
+rustup show active-toolchain
+rustc -vV
+cargo --version
+```
+
+### Windows
+
+Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022) with **Desktop development with C++**, the MSVC tools matching your architecture and a Windows 10 or 11 SDK. Open **Developer PowerShell for Visual Studio** after installation. A WASM build also compiles host tools, so it needs a working native linker.
+
+```powershell
+where.exe rustup
+where.exe cargo
+where.exe link.exe
+rustc -vV
+rustup which rustc
+```
+
+The Rust host should end in `-pc-windows-msvc`. The first linker should be the one installed by Visual Studio. If Git or MSYS appears first, use the matching Developer PowerShell. For x64 with a GNU Rust host, select the MSVC toolchain in this checkout with `rustup override set stable-x86_64-pc-windows-msvc`. On ARM64 use `stable-aarch64-pc-windows-msvc`.
+
+For native graphics and SDK requirements, see [GPUI on Windows](https://gpui.rs/docs/platforms/windows/). If the native release build reports a missing `fxc.exe`, check the installed Windows SDK components.
+
+### macOS
+
+Install Xcode and complete its first launch. If the compiler reports missing Metal tools, check the selected developer directory with `xcode-select -p` and follow [GPUI on macOS](https://gpui.rs/docs/platforms/macos/). This workspace enables runtime shaders and font rendering.
+
+If Homebrew's standalone Rust precedes rustup, compare `rustc --version` with `rustup run stable rustc --version`. With Homebrew rustup, use the following in the current shell.
+
+```sh
+export PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
+```
+
+### Linux and FreeBSD
+
+Install the native toolchain, display libraries and graphics driver for your desktop. On Debian or Ubuntu run
+
+```sh
+sudo apt update
+sudo apt install build-essential pkg-config libfontconfig-dev libwayland-dev libxkbcommon-dev libxcb1-dev libxkbcommon-x11-dev libvulkan1 libssl-dev
+```
+
+The native showcase needs a graphical session with Wayland or X11. See [GPUI's platform guide](https://gpui.rs/docs/platforms/linux/) for other distributions and FreeBSD.
+
+## Native showcase
+
+```sh
+cargo check --workspace --locked
+cargo run -p showcase -- accordion
+```
+
+Try `accordion/multiple`, `badge`, `button`, `calendar`, `checkbox`, `progress`, `switch` or `theme_toggle` in place of `accordion`. The main Accordion example starts with one panel open. Switch headings to see the content resize and the chevrons rotate together.
+
+## Local documentation
+
+Install [Node.js](https://nodejs.org/) 22 or newer and [pnpm](https://pnpm.io/installation) 10.18.1. If pnpm is missing, install it with `npm install -g pnpm@10.18.1`. On Windows, use `npm.cmd` and `pnpm.cmd` if PowerShell blocks the script wrappers.
+
+```sh
+node --version
+pnpm --version
 pnpm install --frozen-lockfile
+pnpm run setup
 pnpm dev
 ```
 
-The first `pnpm dev` does four things before the site is usable:
+`pnpm run setup` checks the Rust host, installs missing preview tools, then checks the desktop workspace and WASM target. It runs without opening a desktop window.
 
-1. Adds the `wasm32-unknown-unknown` Rust target if it's missing.
-2. Downloads the Trunk binary for your platform (falls back to compiling it
-   only on unsupported platforms).
-3. Compiles the WASM preview — the slow part, several minutes on a cold cache.
-4. Starts the docs site at <http://localhost:3000>.
+Open the [Introduction](http://localhost:3000/docs) or use the port printed by Next.js. The first run installs the WASM target if needed, looks for Trunk, builds the preview, generates the registry and starts Next.js. Allow time for the first Rust build.
 
-Everything is cached under `target/`, so later runs go straight to the fast
-path. If port 3000 is taken, Next.js prints the alternate port — use that one.
-
-### Everyday commands
-
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Docs site + live WASM preview, rebuilds on save |
-| `pnpm test` | Registry checks, Rust tests, web typecheck |
-| `cargo check --workspace --locked` | Compile the native workspace |
-| `cargo run -p showcase -- button` | Open a component in a native window |
-| `pnpm build` | Production build into `apps/web/out` |
+The script uses an existing Trunk executable or downloads [Trunk 0.22.3](https://github.com/trunk-rs/trunk/releases/tag/v0.22.3) into `target/tools/bin`, checks its SHA-256 and falls back to a Cargo install when necessary. The first build needs network access for dependencies and Trunk's WASM tools. A browser with WebGPU or WebGL2 is required for previews.
 
 ### Troubleshooting
 
-- **Stuck on "Downloading Trunk"** — it's fetching ~8 MB from GitHub; on a
-  slow or restricted network it can take a bit. Installing Trunk yourself
-  (`brew install trunk`) skips the download entirely.
-- **Homebrew rustc shadows rustup** — if native builds pick the wrong
-  compiler:
-
-  ```sh
-  export PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
-  ```
-
-- **"wasm32-unknown-unknown target is not installed"** — Rust is present but
-  not managed by rustup, or rustup isn't on PATH. Install Rust from
-  <https://rustup.rs>, then run `rustup target add wasm32-unknown-unknown`.
-- **Preview is blank or stale** — check the `pnpm dev` terminal for the first
-  Cargo or Trunk error; Rust edits rebuild automatically after a short delay.
-
-## Add components to your app
-
-Each component guide has **CLI** and **Manual** install tabs.
-
-```sh
-cargo install --locked --path crates/cli   # once
-gpui-ui add button badge theme_toggle      # in your app's directory
-cargo check
-```
-
-The CLI installs shared primitives once, adds GPUI 0.3 if missing, and never
-overwrites existing files. Reinstall it to pick up registry changes.
-
-## Make a change
-
-Keep `pnpm dev` running; Rust edits rebuild the preview automatically.
-
-| To change | Edit |
+| Symptom | Check |
 | --- | --- |
-| Component behavior or styling | `crates/registry/src/components/<name>/<name>.rs` |
-| Shared palette | `crates/registry/src/primitives/theme/theme.rs` |
-| Preview demo state | `crates/registry/src/components/<name>/example.rs` |
-| Docs metadata | `crates/registry/src/components/<name>/registry.json` |
+| Windows cannot find Rust or reports `ENOENT` | Reopen Developer PowerShell. Check `where.exe rustup`, `where.exe rustc` and `where.exe cargo`. A standard rustup installation places the proxies in `$HOME\.cargo\bin`. |
+| Missing `link.exe` or `LNK1104` for a Windows SDK library | Verify the C++ workload and Windows SDK in Visual Studio Installer, then reopen Developer PowerShell. |
+| Missing `core` or `std` for WASM | Run `rustup target add wasm32-unknown-unknown --toolchain stable` followed by `pnpm run setup`. |
+| Trunk download or extraction fails | Check GitHub release access and `tar`. Alternatively install with `cargo install --locked --version 0.22.3 trunk`, then verify `trunk --version`. |
+| Need to check metadata without building WASM | Run `pnpm registry:check`. Use `pnpm registry:build` to regenerate the JSON and MDX only. |
+| Preview is stale | Check the first terminal error. After pulling changes, restart any server started with an older generator. Stop it before a production build. |
 
-See the [component guide](crates/registry/GPUI_CONTEXT.md) for state,
-accessibility and theming conventions, and [Contributing](CONTRIBUTING.md)
-for checks and troubleshooting.
+## Install components
 
-```sh
-cargo run -p showcase -- button   # native window, second terminal
-```
-
-## Light and dark mode
-
-`theme_toggle("appearance", cx)` renders a switch backed by the platform
-appearance. Read `Theme::current(cx).palette()` while rendering to pick up
-surface and text colors.
-
-## Build for production
+From this checkout, install the CLI once. Reinstall after registry updates because the CLI bundles the source at build time.
 
 ```sh
-pnpm build          # exports site + WASM to apps/web/out
-pnpm --filter web start
+cargo install --locked --path crates/cli
+gpui-ui list
 ```
 
-Serve `apps/web/out` at your domain. Set `SITE_URL` before building for
-absolute social image URLs. The `out/_headers` file sets long-lived caching
-for hashed preview assets — apply equivalent rules on hosts that ignore it.
+For a new desktop app, run these commands from a parent directory of your choice. The destination must be new.
+
+```sh
+gpui-ui new my-app --template counter
+cd my-app
+gpui-ui add accordion calendar
+cargo run
+```
+
+The counter template already includes Button. For an existing Cargo package, run `gpui-ui add button accordion` beside its `Cargo.toml`. Add the new controls to your view to display them. The CLI registers modules, adds missing dependencies and preserves shared files. It refuses to overwrite explicitly requested source files.
+
+The [Theming guide](http://localhost:3000/docs/theming) covers the shared palette and the standalone desktop switch. Run `gpui-ui add theme_toggle` to include Switch and its dependencies. If you replace an older toggle by hand, add `switch` first. When updating a previously installed Progress, merge the new `transition` helper from the [motion primitive](crates/registry/src/primitives/motion/motion.rs) into your local copy.
+
+For custom module layouts, open **Manual** in the component guide. When updating older copies of Accordion, Button or Theme Toggle, also add the [motion primitive](crates/registry/src/primitives/motion/motion.rs) with `gpui-ui add motion` if missing. Calendar uses `chrono`.
+
+## Build and test
+
+| Command | Result |
+| --- | --- |
+| `pnpm test` | Registry and asset tests, Rust workspace tests and web type checking |
+| `pnpm build` | Optimized preview, registry and static site under `apps/web/out` |
+| `pnpm --filter web start` | Serve the exported site locally |
+
+See [web development and deployment](apps/web/README.md) for asset caching and theme synchronization.

@@ -31,7 +31,8 @@ function Preview({ name, version, compact, height }: Props) {
       setStatus('loading');
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(entries => {
+      const entry = entries[entries.length - 1];
       if (entry.isIntersecting) {
         if (!compact) observer.disconnect();
         setStatus(current => current === 'waiting' ? 'loading' : current);
@@ -92,7 +93,7 @@ function Preview({ name, version, compact, height }: Props) {
 
   const base = process.env.NODE_ENV === 'production' ? '/previews/' : '/previews/index.html';
   return (
-    <div ref={container} style={{ height }} className={`not-prose relative flex items-center justify-center overflow-hidden bg-fd-background text-sm ${compact ? 'h-32' : 'h-48 rounded-lg border'}`}>
+    <div ref={container} style={{ height }} className={`not-prose relative flex items-center justify-center overflow-hidden bg-fd-background text-sm ${compact ? 'h-32' : 'h-48'}`}>
       {active && (
         <iframe
           ref={frame}

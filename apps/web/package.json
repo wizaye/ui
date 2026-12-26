@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node ../../scripts/docs.mjs build",
-    "dev": "node ../../scripts/docs.mjs dev",
+    "dev": "node --watch --watch-preserve-output ../../scripts/docs.mjs dev",
     "start": "serve out",
     "types:check": "node ../../scripts/docs.mjs registry && next typegen && tsc --noEmit"
   },

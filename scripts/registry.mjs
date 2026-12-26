@@ -22,14 +22,19 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
       if (!/^[a-z][a-z0-9_]*$/.test(name) || name === 'index' || items.has(name))
         throw new Error(`Invalid or duplicate registry name: ${name}`);
       const folder = join(dir, name);
-      const { title, description, registryDependencies, usage = [], api = {}, demos = [], previewHeight } = JSON.parse(read(join(folder, 'registry.json')));
+      const { title, description, registryDependencies, dependencies = {}, usage = [], composition, api = {}, demos = [], previewHeight } = JSON.parse(read(join(folder, 'registry.json')));
       if (!text(title) || !text(description) || !Array.isArray(registryDependencies)
+          || !dependencies || typeof dependencies !== 'object' || Array.isArray(dependencies)
+          || !Object.entries(dependencies).every(([key, version]) =>
+            /^[a-z][a-z0-9_-]*$/.test(key) && key !== 'gpui' && text(version) && /^\d+(?:\.\d+){0,2}$/.test(version))
+          || (composition !== undefined && !text(composition))
           || !validHeight(previewHeight) || !Array.isArray(demos) || (demos.length && group !== 'components')
           || !Array.isArray(usage) || !usage.every(text)
           || !registryDependencies.every(text) || !api || typeof api !== 'object'
           || Array.isArray(api) || !Object.values(api).every(text))
         throw new Error(`Invalid metadata in ${folder}/registry.json`);
       const content = read(join(folder, name + '.rs'));
+      const guide = name === 'theme_toggle' ? read(join(folder, 'guide.mdx')).trim() : undefined;
       const example = group === 'components' ? read(join(folder, 'example.rs')) : undefined;
       if (!text(content) || (group === 'components' && !text(example)))
         throw new Error(`Empty source or example in ${folder}`);
@@ -44,8 +49,8 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
         return { ...demo, source };
       });
       items.set(name, {
-        name, type: group.slice(0, -1), title, description, dependencies: { gpui: '0.3' },
-        registryDependencies, usage, api, example, previewHeight, demos: examples,
+        name, type: group.slice(0, -1), title, description, dependencies: { gpui: '0.3', ...dependencies },
+        registryDependencies, usage, composition, api, example, guide, previewHeight, demos: examples,
         file: { path: `src/${group}/${name}.rs`, content },
       });
     }
@@ -62,6 +67,7 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
   // Resolve shared dependencies once per install, in dependency-first order.
   return [...items.values()].map(({ file, ...item }) => {
     const files = new Map();
+    const dependencies = {};
     const visiting = new Set();
     function visit(name) {
       if (files.has(name)) return;
@@ -71,10 +77,15 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
       visiting.add(name);
       dep.registryDependencies.forEach(visit);
       visiting.delete(name);
+      for (const [key, version] of Object.entries(dep.dependencies)) {
+        if (dependencies[key] && dependencies[key] !== version)
+          throw new Error(`Conflicting versions of ${key} for ${item.name}`);
+        dependencies[key] = version;
+      }
       files.set(name, dep.file);
     }
     visit(item.name);
-    return { ...item, files: [...files.values()] };
+    return { ...item, dependencies, files: [...files.values()] };
   });
 }
 
@@ -83,7 +94,7 @@ function code(lang, source, title = '') {
   return [fence + lang + (title ? ' title="' + title + '"' : ''), source.trimEnd(), fence].join('\n');
 }
 
-function installation({ name, files }) {
+function installation({ name, files, dependencies }) {
   const modules = groups.map(group => ({
     group,
     names: files.filter(f => f.path.startsWith('src/' + group + '/'))
@@ -93,12 +104,12 @@ function installation({ name, files }) {
   return [
     '<Tabs className="install-tabs" items={["CLI", "Manual"]} groupId="installation-method" persist>',
     '<Tab value="CLI">',
-    code('sh', `gpui-ui add ${name}`),
-    '<small>First time? [Install the CLI](/docs#install-the-cli)</small>',
+    '<div className="install-command">', code('sh', `gpui-ui add ${name}`), '</div>',
+    '<small>First time? [Install the CLI](/docs/installation#install-the-cli)</small>',
     '</Tab>',
     '<Tab value="Manual">',
-    '**1. Add GPUI** if it is missing.',
-    code('sh', 'cargo add gpui@0.3'),
+    '**1. Add missing dependencies.** Keep compatible versions you already use.',
+    code('sh', 'cargo add ' + Object.entries(dependencies).map(([key, version]) => key + '@' + version).join(' ')),
     '**2. Copy the files.** Keep any shared files you already have.',
     ...files.map(({ path, content }) => disclosure(path, content)),
     '**3. Merge the module declarations.**',
@@ -122,22 +133,29 @@ function page(item, version) {
   const { name, title, description, example, usage, api } = item;
   const parts = [`---
 ${marker}
-title: ${JSON.stringify(title)}
+title: ${JSON.stringify(item.guide ? 'Theming' : title)}
 description: ${JSON.stringify(description)}
 ---`];
   const height = entry => entry.previewHeight ? ` height={${entry.previewHeight}}` : '';
-  if (example) parts.push(`<ComponentPreview name="${name}" version="${version}"${height(item)} />`);
+  function preview(id, entry, source) {
+    const snippet = code('rust', source);
+    return [
+      '<div className="demo-block">',
+      `<ComponentPreview name="${id}" version="${version}"${entry === item ? '' : ' compact'}${height(entry)} />`,
+      '<ExpandableCode>', snippet, '</ExpandableCode>',
+      '</div>',
+    ].join('\n\n');
+  }
+  if (item.guide) parts.push(item.guide);
+  if (example) parts.push(preview(name, item, example));
   parts.push('## Installation', installation(item));
   if (usage.length) parts.push('## Usage', ...usage.map(snippet => code('rust', snippet)));
-  if (example) parts.push(disclosure('View full example', example));
+  if (item.composition) parts.push('## Composition', item.composition);
   for (const demo of item.demos) {
     parts.push(
       '## ' + demo.title,
       demo.description,
-      '<div className="demo-block">',
-      `<ComponentPreview name="${name}/${demo.id}" version="${version}" compact${height(demo)} />`,
-      disclosure('Code', demo.source),
-      '</div>',
+      preview(`${name}/${demo.id}`, demo, demo.source),
     );
   }
   if (Object.keys(api).length) {
@@ -163,11 +181,13 @@ export function publish(items, dest = web) {
   const index = items.map(({ name, type, title, description }) => ({ name, type, title, description, url: '/r/' + name + '.json' }));
   const outputs = new Map([['public/r/index.json', json(index)]]);
   for (const item of items) {
-    outputs.set(`public/r/${item.name}.json`, json({ generatedBy: 'gpui-ui', ...item }));
-    outputs.set(`content/docs/${item.type}s/${item.name}.mdx`, page(item, version));
+    const { guide, ...registryItem } = item;
+    outputs.set(`public/r/${item.name}.json`, json({ generatedBy: 'gpui-ui', ...registryItem }));
+    const route = guide ? 'theming' : `${item.type}s/${item.name}`;
+    outputs.set(`content/docs/${route}.mdx`, page(item, version));
   }
   // Only prune outputs from the generator, never hand-written guides or assets.
-  for (const [folder, suffix] of [['public/r', '.json'], ...groups.map(g => ['content/docs/' + g, '.mdx'])]) {
+  for (const [folder, suffix] of [['public/r', '.json'], ['content/docs', '.mdx'], ...groups.map(g => ['content/docs/' + g, '.mdx'])]) {
     mkdirSync(join(dest, folder), { recursive: true });
     for (const file of readdirSync(join(dest, folder))) {
       const path = folder + '/' + file;

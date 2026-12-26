@@ -1,49 +1,52 @@
-
 {
   "title": "Calendar",
-  "description": "Display a monthly calendar and allow users to navigate and select dates.",
-  "registryDependencies": ["theme"],
+  "description": "Pick a date with the mouse or keyboard. Use the arrows above the grid to change months.",
+  "registryDependencies": [
+    "theme"
+  ],
+  "dependencies": {
+    "chrono": "0.4.46"
+  },
   "previewHeight": 340,
   "usage": [
     "use crate::components::calendar::Calendar;",
-    "Calendar::new(\"calendar\")",
     "Calendar::new(\"calendar\")\n    .on_select(|date, _, _| {\n        println!(\"Selected: {}\", date);\n    })"
   ],
   "demos": [
     {
       "id": "single",
-      "title": "Single",
-      "description": "Select a single date and navigate between months.",
-      "previewHeight": 340
+      "title": "Controlled selection",
+      "description": "Select a day to update the date below the grid. Pass the value back through `.selected()` when the parent view owns the selection.",
+      "previewHeight": 380
     },
     {
       "id": "default_selected",
       "title": "Initially selected",
-      "description": "Use `.default_selected()` to select a date on first render.",
+      "description": "Start with a date selected and let Calendar remember later choices. The opening month follows the initial selection unless you set `.default_month()`.",
       "previewHeight": 340
     },
     {
       "id": "disabled_dates",
       "title": "Disabled dates",
-      "description": "Use `.disabled()` with a predicate to prevent specific dates from being selected.",
+      "description": "Block weekends with a predicate. Disabled days stay visible but ignore selection by click, Enter or Space.",
       "previewHeight": 340
     },
     {
       "id": "date_constraints",
       "title": "Date constraints",
-      "description": "Use `.min_date()` and `.max_date()` to restrict selectable dates.",
+      "description": "Limit bookings to today and the following 14 days. The month arrows stop when no dates in that direction fall inside the allowed interval.",
       "previewHeight": 340
     },
     {
       "id": "monday_first",
       "title": "Monday first",
-      "description": "Use `.monday_first(true)` to start each week on Monday.",
+      "description": "Start each row on Monday. Home moves to Monday and End moves to Sunday.",
       "previewHeight": 340
     },
     {
       "id": "outside_days",
       "title": "Outside days",
-      "description": "Use `.show_outside_days(false)` to hide dates from adjacent months.",
+      "description": "Hide adjacent months while keeping the six-week grid at a fixed height.",
       "previewHeight": 340
     }
   ],

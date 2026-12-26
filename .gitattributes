@@ -1,0 +1,7 @@
+# Keep embedded Rust, generated MDX and fixture comparisons consistent on Windows.
+*.rs text eol=lf
+*.toml text eol=lf
+*.in text eol=lf
+*.mdx text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf

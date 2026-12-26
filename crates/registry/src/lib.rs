@@ -8,13 +8,14 @@ mod starter {
         pub group: &'static str,
         pub source: &'static str,
         pub dependencies: &'static [&'static str],
+        pub crates: &'static [(&'static str, &'static str)],
     }
 
     // Keep the offline starter compatible with the same component sources.
     pub const MANIFEST: &str = include_str!("../templates/Cargo.toml.in");
     pub const MAIN: &str = include_str!("../templates/main.rs");
     pub const MINIMAL: &str = include_str!("../templates/minimal.rs");
-    pub const COUNTER: &str = include_str!("components/button/example.rs");
+    pub const COUNTER: &str = include_str!("../templates/counter.rs");
 }
 #[cfg(feature = "starter")]
 pub use starter::*;

@@ -34,7 +34,7 @@ fn minimal_then_add_preserves_local_changes() {
     );
     assert_eq!(
         fs::read_to_string(app.join("src/primitives/mod.rs")).unwrap(),
-        "pub mod theme;\n"
+        "pub mod theme;\npub mod motion;\n"
     );
     fs::write(&button, "// customized").unwrap();
     cli(&app, &["add", "button"], false);
@@ -47,7 +47,7 @@ fn minimal_then_add_preserves_local_changes() {
 }
 
 #[test]
-fn counter_includes_the_preview_sources() {
+fn counter_uses_the_starter_and_shared_button() {
     let tmp = tempfile::tempdir().unwrap();
     cli(tmp.path(), &["new", "demo", "--template", "counter"], true);
     let src = tmp.path().join("demo/src");
@@ -121,11 +121,11 @@ fn batch_add_installs_shared_dependencies_once_and_updates_manifest() {
     );
     assert_eq!(
         fs::read_to_string(src.join("components/mod.rs")).unwrap(),
-        "pub mod button;\npub mod theme_toggle;\npub mod badge;\npub mod accordion;\n"
+        "pub mod button;\npub mod switch;\npub mod theme_toggle;\npub mod badge;\npub mod accordion;\n"
     );
     assert_eq!(
         fs::read_to_string(src.join("primitives/mod.rs")).unwrap(),
-        "pub mod theme;\n"
+        "pub mod theme;\npub mod motion;\n"
     );
     assert!(src.join("components/theme_toggle.rs").is_file());
     assert_eq!(
@@ -150,7 +150,7 @@ fn sequential_installs_reuse_customized_primitives() {
     assert_eq!(fs::read_to_string(theme).unwrap(), "// custom theme");
     assert_eq!(
         fs::read_to_string(app.join("src/primitives/mod.rs")).unwrap(),
-        "pub mod theme;\n"
+        "pub mod theme;\npub mod motion;\n"
     );
     assert_eq!(
         fs::read_to_string(app.join("Cargo.toml")).unwrap(),
@@ -168,4 +168,14 @@ fn invalid_batch_or_inline_module_fails_before_writing_sources() {
     cli(&app, &["add", "button"], false);
     assert!(!app.join("src/primitives/theme.rs").exists());
     assert!(!app.join("src/components/button.rs").exists());
+}
+
+#[test]
+fn calendar_installs_its_rust_dependency() {
+    let tmp = tempfile::tempdir().unwrap();
+    cli(tmp.path(), &["new", "demo"], true);
+    let app = tmp.path().join("demo");
+    cli(&app, &["add", "calendar"], true);
+    let cargo = fs::read_to_string(app.join("Cargo.toml")).unwrap();
+    assert!(cargo.contains("chrono = \"0.4.46\""));
 }

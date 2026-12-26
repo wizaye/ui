@@ -1,0 +1,36 @@
+GPUI UI starts with the platform appearance. The [Theme primitive](/docs/primitives/theme) defines a light and a dark palette, shared by every window in the app.
+
+## Use the palette
+
+Read the current palette inside `render` so the view picks up changes. Choose colors by their role in the interface.
+
+```rust
+use crate::primitives::theme::Theme;
+use gpui::{div, prelude::*};
+
+let colors = Theme::current(cx).palette();
+div()
+    .bg(colors.background)
+    .text_color(colors.foreground)
+    .child("Preferences")
+```
+
+| Color | Use |
+| --- | --- |
+| `background` and `foreground` | Window background and primary text |
+| `surface` and `border` | Panels, outlines and dividers |
+| `muted` | Secondary text |
+| `secondary` | Subtle control backgrounds |
+| `destructive` | Actions that remove data |
+
+Edit both palettes in `src/primitives/theme.rs` to change the colors used by your components.
+
+## Set the appearance
+
+Use `Theme::Light.set(cx)` or `Theme::Dark.set(cx)` to apply a preference across windows. The selection lasts for the current session. To remember it across launches, save the preference in your app and apply it at startup.
+
+## Theme toggle
+
+Try the switch below. In a desktop app it changes the GPUI theme. On this site the preview also updates the documentation and follows the sidebar theme control.
+
+The toggle connects [Switch](/docs/components/switch) to the shared theme. Install it with the steps below, or add just `gpui-ui add theme` if you only need the palette.

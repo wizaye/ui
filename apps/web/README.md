@@ -1,8 +1,43 @@
-# GPUI UI docs
+# GPUI UI documentation
 
-Run `pnpm dev` here or at the repository root. The script builds the WASM
-preview and generates Fumadocs pages and JSON before starting Next.js.
-Use `pnpm build` to export to `apps/web/out`.
+Start with the [platform prerequisites](../../README.md#platform-setup) and [docs setup](../../README.md#local-documentation). On Windows use Developer PowerShell with the MSVC tools and Windows SDK installed. Run the following from the **repository root**.
 
-See [the workspace guide](../../README.md) for prerequisites and
-[the contribution guide](../../CONTRIBUTING.md) for registry inputs.
+```sh
+pnpm install --frozen-lockfile
+pnpm run setup
+pnpm dev
+```
+
+The dev script builds the GPUI preview with Trunk and generates Fumadocs pages before starting Next.js. Running `next dev` directly skips these steps. Once dependencies are installed, `pnpm dev` and `pnpm build` also work inside this directory.
+
+## Editing
+
+| Change | Source |
+| --- | --- |
+| Introduction | [content/docs/index.mdx](content/docs/index.mdx) |
+| Installation | [content/docs/installation.mdx](content/docs/installation.mdx) |
+| Theming | [Theme guide](../../crates/registry/src/components/theme_toggle/guide.mdx) |
+| Component guide, API, usage and section order | [Registry metadata](../../crates/registry/src/components/accordion/registry.json) |
+| Live demo and its copyable Rust | [Demo expressions](../../crates/registry/src/components/accordion/demos) |
+| Page generation and manual installation | [Registry publisher](../../scripts/registry.mjs) |
+| Preview loading and frame lifecycle | [ComponentPreview](components/component-preview.tsx) |
+| Browser theme bridge | [theme_sync.rs](../previews/src/theme_sync.rs) |
+
+Edit the registry inputs. The generated component pages, primitive pages, public JSON and preview bundles are replaced during builds. The dev process restarts automatically when its generator modules change. See [Contributing](../../CONTRIBUTING.md) for the full workflow.
+
+## Check the preview
+
+Open [Accordion](http://localhost:3000/docs/components/accordion). Check rapid clicks, keyboard activation and the expanded layout on a narrow screen. Compare the main preview with `cargo run -p showcase -- accordion`. The main preview keeps its state while you scroll. Compact examples release their iframe away from the viewport and start fresh when you return. On a metered or slow connection, the page may show a manual load button.
+
+Use [Theme Toggle](http://localhost:3000/docs/theming#theme-toggle) to check both directions of theme synchronization. The desktop control changes the GPUI global immediately. Only the WASM host communicates with the parent page. The docs and preview use [Geist](https://github.com/vercel/geist-font) under the [SIL Open Font License](public/fonts/OFL.txt).
+
+## Production
+
+Stop the dev server first. Set `SITE_URL` to the deployment origin if you need absolute social image URLs. In PowerShell set `$env:SITE_URL = "https://example.com"`. In a POSIX shell use `export SITE_URL=https://example.com`.
+
+```sh
+pnpm build
+pnpm --filter web start
+```
+
+Serve `apps/web/out` at the site root. Check `/docs/components/accordion`, `/r/index.json` and `/r/calendar.json`. Keep preview HTML and registry JSON revalidatable. The build writes immutable cache rules for hashed JS and WASM in `out/_headers`. Apply equivalent rules if your host ignores that file. Configure content negotiation for the generated Brotli and gzip files or use CDN compression. Serve WebAssembly as `application/wasm`.

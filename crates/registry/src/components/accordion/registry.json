@@ -1,30 +1,58 @@
 {
   "title": "Accordion",
-  "description": "Show or hide related sections by selecting their headings.",
-  "registryDependencies": ["theme"],
-  "previewHeight": 292,
+  "description": "Expand a heading to reveal its content. Open one section at a time or keep several open.",
+  "registryDependencies": [
+    "theme",
+    "motion"
+  ],
+  "previewHeight": 300,
   "usage": [
     "use crate::components::accordion::Accordion;",
-    "Accordion::new(\"account\")\n    .item(\"profile\", \"Profile\", \"Edit your name and photo.\")\n    .item(\"security\", \"Security\", \"Manage your sign-in methods.\")"
+    "Accordion::new(\"account\")\n    .default_open(\"profile\")\n    .item(\"profile\", \"Profile\", \"Edit your name and photo.\")\n    .item(\"security\", \"Security\", \"Manage your sign-in methods.\")"
   ],
+  "composition": "Each `.item(key, title, content)` creates a trigger and its panel. Use a stable key, a short heading, and any GPUI element for the content. The accordion tracks open panels and focus, so the parent view can rebuild without losing the selection.",
   "demos": [
     {
       "id": "single",
-      "title": "Single",
-      "description": "Open one section at a time. Select the open heading again to collapse it.",
-      "previewHeight": 208
+      "title": "Basic",
+      "description": "Select a heading to open it. Select it again to close it.",
+      "previewHeight": 260
     },
     {
       "id": "multiple",
       "title": "Multiple",
-      "description": "Use `.multiple(true)` to compare sections without closing the first one.",
-      "previewHeight": 244
+      "description": "Keep more than one panel open with `.multiple(true)`. Repeat `.default_open()` to start with several expanded.",
+      "previewHeight": 340
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Disable a heading by key. Tab and the arrow keys skip it.",
+      "previewHeight": 260
+    },
+    {
+      "id": "borders",
+      "title": "Borders",
+      "description": "Add an outer border and inset the content while keeping full-width dividers.",
+      "previewHeight": 284
+    },
+    {
+      "id": "card",
+      "title": "Card",
+      "description": "Compose the accordion with a heading and a padded container.",
+      "previewHeight": 348
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "Mirror the trigger and align the panel text to the right with `.rtl()`.",
+      "previewHeight": 260
     },
     {
       "id": "default_open",
       "title": "Initially open",
-      "description": "Pass an item key to `.default_open()` to reveal it on first render. Repeat the call in multiple mode to start with several panels open.",
-      "previewHeight": 208
+      "description": "Choose the initial panel by key. Later renders preserve the current selection.",
+      "previewHeight": 260
     }
   ],
   "api": {
@@ -32,6 +60,9 @@
     ".item(key, title, content)": "Add a heading and any GPUI element as its panel. Keys must be unique within the accordion and stable across reorders.",
     ".multiple(bool)": "Allow several open panels. Defaults to false.",
     ".default_open(key)": "Start expanded. In single mode the first matching key wins. By default all sections start closed.",
-    "Keyboard": "Enter or Space toggles the focused heading. Up and Down move between headings. Home and End jump to the first and last."
+    "Keyboard": "Enter or Space toggles the focused heading. Up and Down move between headings. Home and End jump to the first and last.",
+    ".disabled_item(key)": "Prevent activation and skip this heading during focus navigation.",
+    ".bordered()": "Draw an outer frame with padded rows.",
+    ".rtl()": "Mirror heading alignment and chevron placement."
   }
 }

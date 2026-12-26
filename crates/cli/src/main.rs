@@ -26,10 +26,17 @@ fn run(args: &[&str]) -> Result<()> {
         [] | ["--help" | "-h" | "help"] => println!("{HELP}"),
         ["list"] => {
             println!("Templates: minimal, counter");
-            for (group, label) in [("components", "Components"), ("primitives", "Primitives")] {
+            for (group, label) in [
+                ("components", "Components"),
+                ("theming", "Theming"),
+                ("primitives", "Primitives"),
+            ] {
                 let names = registry::ITEMS
                     .iter()
-                    .filter(|item| item.group == group)
+                    .filter(|item| match item.name {
+                        "theme_toggle" => group == "theming",
+                        _ => item.group == group,
+                    })
                     .map(|item| item.name)
                     .collect::<Vec<_>>();
                 println!("{label}: {}", names.join(", "));

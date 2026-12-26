@@ -1,0 +1,28 @@
+{
+  "title": "Progress",
+  "description": "Show how much of a task is complete. The bar below starts at 13% and advances to 66% after half a second.",
+  "registryDependencies": [
+    "theme",
+    "motion"
+  ],
+  "usage": [
+    "use crate::components::progress::Progress;",
+    "Progress::new(\"upload\", \"Upload\", 66.)"
+  ],
+  "demos": [
+    {
+      "id": "interactive",
+      "title": "Changing the value",
+      "description": "Click the upload row or press Space while focused to advance by 25%. At 100%, activate it again to restart. Keep the same ID as the value changes so the fill animates from its current position."
+    },
+    {
+      "id": "label",
+      "title": "Label",
+      "description": "Display the task name and percentage above the bar."
+    }
+  ],
+  "api": {
+    "Progress::new(id, label, percent)": "Use a stable ID and an accessible task name. The fill eases to each new value over 150 ms. Values are clamped to 0\u2013100. Non-finite values become zero.",
+    ".show_label()": "Display the name and percentage. The track fills its parent width."
+  }
+}

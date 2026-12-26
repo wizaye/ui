@@ -22,11 +22,17 @@ pub fn start() -> Result<(), wasm_bindgen::JsValue> {
         return Err("Unknown component".into());
     }
     gpui_platform::single_threaded_web().run(move |cx: &mut gpui::App| {
+        use std::borrow::Cow;
+        let mut fonts: Vec<Cow<'static, [u8]>> = vec![
+            Cow::Borrowed(include_bytes!("../fonts/Geist-Regular.ttf")),
+            Cow::Borrowed(include_bytes!("../fonts/Geist-Medium.ttf")),
+        ];
+        if name.ends_with("/rtl") {
+            fonts.push(Cow::Borrowed(include_bytes!("../fonts/NotoSansHebrew.ttf")));
+        }
         cx.text_system()
-            .add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!(
-                "../fonts/Geist-Medium.ttf"
-            ))])
-            .expect("could not load preview font");
+            .add_fonts(fonts)
+            .expect("could not load preview fonts");
         theme_sync::connect(cx);
         gpui_ui_registry::open_example_with(&name, cx, theme_sync::first_frame);
     });

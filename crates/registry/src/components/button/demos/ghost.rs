@@ -1,3 +1,1 @@
-Button::new("options", "More options")
-    .variant(ButtonVariant::Ghost)
-    .on_click(|_, _, _| println!("Show options"))
+Button::new("ghost", "Ghost").variant(ButtonVariant::Ghost)

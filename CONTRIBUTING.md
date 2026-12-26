@@ -2,14 +2,20 @@
 
 ## Start a local session
 
-Follow the [setup instructions](README.md#run-locally), then keep `pnpm dev`
-running in one terminal. Use a second terminal at the repository root for
-Cargo commands and checks. You can develop components without installing the CLI.
+Follow [platform setup](README.md#platform-setup) first. For native component
+work, run `cargo run -p showcase -- accordion`. For Fumadocs, follow
+[local documentation setup](README.md#local-documentation) and run `pnpm run setup` to check both targets. Keep `pnpm dev` running while editing. Use a second terminal at the repository root for checks.
+No global CLI installation is needed.
 
-For a quick check, change the initial prompt in the [button example](crates/registry/src/components/button/example.rs).
+On Windows, use **Developer PowerShell for Visual Studio**. Check
+`where.exe link.exe` and `rustc -vV` before the first build. When opening a
+second terminal, use the same environment. See the
+[Windows checklist](README.md#windows) if either tool is missing.
+
+For a quick check, change the visible label in the [button example](crates/registry/src/components/button/example.rs).
 Save and wait for the terminal to report that it published the registry.
 The [open preview](http://localhost:3000/docs/components/button) should show the
-new label and a reset counter. Undo the temporary change when you're done.
+new label beside the arrow button. Undo the temporary change when you're done.
 
 ## Choose where the change belongs
 
@@ -52,6 +58,16 @@ activation. Keep disabled controls out of the focus order and omit their
 handlers. Use `cx.listener` and `cx.notify()` in the owning view for visible
 state changes.
 
+### Declare dependencies
+
+Use `registryDependencies` for other source files, such as `"theme"` or
+`"motion"`. Use `dependencies` for extra crates the installed component
+imports. GPUI 0.3 is included automatically. For example, [Calendar](crates/registry/src/components/calendar/registry.json)
+includes `"dependencies": { "chrono": "0.4.46" }`. Add the same crate to
+[the registry manifest](crates/registry/Cargo.toml) as an optional dependency
+enabled by `preview`. Check both the generated Manual command and the
+manifest produced by the CLI.
+
 ### Document a variation
 
 For a guide with several examples, add an ordered `demos` array to the
@@ -68,7 +84,8 @@ For content that expands, set `previewHeight` in pixels on the component or
 a demo. See [Accordion](crates/registry/src/components/accordion/registry.json)
 for an example. Check the fully expanded layout at narrow widths.
 
-The same source powers the live example and the Code disclosure. The CLI
+The same Rust file powers the preview and the code beneath it. Every preview
+includes a **View Code** button. The CLI
 only installs component sources and dependencies. Try a single example
 natively with `cargo run -p showcase -- button/outline`.
 
@@ -86,11 +103,31 @@ Both installation tabs are generated from registry metadata. To test the
 CLI against your local changes, run these commands from the repository root.
 Choose an unused directory for the temporary starter.
 
+**Windows PowerShell**
+
+```powershell
+cargo build -p gpui-ui --locked
+$cli = (Resolve-Path .\target\debug\gpui-ui.exe).Path
+& $cli new badge-demo
+Push-Location badge-demo
+try {
+    & $cli add badge
+    cargo check
+} finally {
+    Pop-Location
+}
+```
+
+**macOS and Linux**
+
 ```sh
-cargo build -p gpui-ui
-target/debug/gpui-ui new badge-demo
+cargo build -p gpui-ui --locked
+./target/debug/gpui-ui new badge-demo
 (cd badge-demo && ../target/debug/gpui-ui add badge && cargo check)
 ```
+
+These paths assume Cargo's default target directory. If you set
+`CARGO_TARGET_DIR`, use its `debug` directory instead.
 
 Check the Manual tab against the installed module paths and shared source files.
 Keep the temporary starter out of commits.
@@ -116,6 +153,8 @@ that respond to the theme. Import `crate::primitives::theme::Theme` and list
 [theme toggle example](crates/registry/src/components/theme_toggle/example.rs)
 shows the complete setup.
 
+The [Theming guide](crates/registry/src/components/theme_toggle/guide.mdx) is published at `/docs/theming`. The desktop toggle uses [Switch](crates/registry/src/components/switch/switch.rs).
+
 Check the preview in light and dark mode using the sidebar switch. Stateful
 controls should keep their state. For changes to the theme itself, also
 toggle from inside the preview and run `cargo run -p showcase -- theme_toggle`
@@ -130,7 +169,8 @@ Run the checks relevant to your change from the repository root.
 | `pnpm registry:check` | Names, metadata, required files, missing dependencies and cycles |
 | `pnpm registry:build` | Regenerates MDX and JSON only, useful for inspecting output |
 | `cargo check --workspace --locked` | Compiles the native workspace, including preview modules |
-| `pnpm test` | Registry tests, default Rust tests and web type checking |
+| `cargo check -p previews --target wasm32-unknown-unknown --locked` | Browser-specific Rust code after the WASM target is installed |
+| `pnpm test` | Registry and asset tests, all Rust workspace tests and web type checking |
 | `pnpm build` | Builds optimized WASM and exports the full site after you stop the dev server |
 
 Review `git status --short` before submitting. Keep generated files under
@@ -139,6 +179,12 @@ Review `git status --short` before submitting. Keep generated files under
 and the browser and native checks you ran in your pull request.
 
 ## Troubleshooting
+
+See [setup troubleshooting](README.md#troubleshooting) for MSVC, Rust, Trunk and WASM issues.
+When reporting a failure, include the operating system, architecture, first
+failing command and first error. Include the output of `rustc -vV`,
+`rustup show active-toolchain`, `node --version` and `pnpm --version`
+when relevant. Remove private paths and credentials from logs.
 
 - **`pnpm dev` fails with `ENOENT` on a `demos/<id>.rs` path.** Each demo
   `id` in a component's `registry.json` requires a matching Rust expression

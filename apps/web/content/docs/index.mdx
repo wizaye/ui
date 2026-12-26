@@ -1,56 +1,33 @@
 ---
-title: Getting started
-description: Try GPUI components in the browser and copy their Rust source into your desktop app.
+title: Introduction
+description: Build native desktop apps with Rust components you can edit in your own project.
 ---
 
-## Choose a component
+## Why GPUI UI?
 
-Try the [Button](/docs/components/button) counter or expand a panel in the
-[Accordion](/docs/components/accordion). Open **Code** on a demo to see the
-Rust behind it. Each page includes the source files and
-module declarations you need for a GPUI 0.3 project.
+A preferences window might need a [Switch](/docs/components/switch), a [Checkbox](/docs/components/checkbox), and a save [Button](/docs/components/button). Before you can wire them to your settings, you need a working window, keyboard handling, and a palette that works in both themes.
 
-## Install the CLI
+GPUI UI gives you that starting point. The CLI can scaffold a [GPUI](https://gpui.rs/docs/) app or add just the controls you need to an existing project.
 
-Each guide has **CLI** and **Manual** installation tabs. To use the CLI,
-run this once from the GPUI UI repository root with stable Rust. Make sure
-Cargo's bin directory is on your PATH.
+## What goes into your app?
+
+For example, run this in a Cargo package after [installing the CLI](/docs/installation#install-the-cli).
 
 ```sh
-cargo install --locked --path crates/cli
-gpui-ui list
+gpui-ui add switch checkbox button
 ```
 
-In your app's package directory, add one or more items together.
+The CLI adds three Rust files to `src/components`, registers their modules, and puts shared theme and motion code in `src/primitives`. You can change the size of one control in its file or edit the palette to update the whole app. Existing files stay yours when the CLI is updated.
 
-```sh
-gpui-ui add button theme_toggle
-cargo check
-```
+## Try it in the browser
 
-The CLI uses the registry bundled at install time. It registers modules in
-`src/lib.rs` when present, otherwise in `src/main.rs`. For inline modules or
-custom file layouts, use the **Manual** tab to copy the sources and adapt
-the declarations. You can also start a new app with `gpui-ui new my-app`.
+Change the [theme](/docs/theming#theme-toggle) or pick a date in [Calendar](/docs/components/calendar). Select **View Code** to see the Rust behind the example. The previews run through WebAssembly. Desktop builds use the same components and require no web server.
 
-## Customize the styling
+## Where to start
 
-Choose a [Button](/docs/components/button) variant for an action or a
-[Badge](/docs/components/badge) for a status. Each component owns its styling
-and reads colors from the shared theme. Edit the copied Rust files in your app.
-
-## Switch themes
-
-Try the [Theme Toggle](/docs/components/theme_toggle). In a desktop app it
-changes the palette for all windows in the current session. Use
-`Theme::current(cx).palette()` in your render method to style your own views.
-The [Theme primitive](/docs/primitives/theme) starts with the platform appearance.
-
-On this site, switching the preview also changes the docs. The sidebar switch
-updates live previews without resetting their state.
-
-## Browse the registry
-
-The [registry index](/r/index.json) lists every component and primitive.
-Each entry links to a JSON file with its Rust source and required registry files.
-If your project already has a primitive, reuse it across components.
+<Cards>
+  <Card title="Installation" href="/docs/installation" description="Create a new app or add controls to a Cargo project." />
+  <Card title="Theming" href="/docs/theming" description="Follow the system appearance or let people choose a theme." />
+  <Card title="Button" href="/docs/components/button" description="Connect a click to your first state update." />
+  <Card title="Contributing" href="https://github.com/wizaye/ui/blob/main/CONTRIBUTING.md" description="Run the showcase and publish a new component guide locally." />
+</Cards>

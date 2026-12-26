@@ -39,8 +39,15 @@ fn main() {
             let dependencies: Vec<String> =
                 serde_json::from_value(metadata["registryDependencies"].clone())
                     .unwrap_or_else(|_| panic!("invalid registryDependencies for {name}"));
+            let crates: std::collections::BTreeMap<String, String> = metadata
+                .get("dependencies")
+                .map(|deps| {
+                    serde_json::from_value(deps.clone()).expect("invalid Cargo dependencies")
+                })
+                .unwrap_or_default();
+            let crates: Vec<_> = crates.into_iter().collect();
             items.push_str(&format!(
-                "Item {{ name: {name:?}, group: {group:?}, source: include_str!({source:?}), dependencies: &{dependencies:?} }},\n"
+                "Item {{ name: {name:?}, group: {group:?}, source: include_str!({source:?}), dependencies: &{dependencies:?}, crates: &{crates:?} }},\n"
             ));
             modules.push_str(&format!("#[path = {source:?}] pub mod {name};\n"));
             if group == "components" {

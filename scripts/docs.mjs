@@ -1,17 +1,17 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, watch } from 'node:fs';
-import { delimiter, dirname, join } from 'node:path';
+import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch } from 'node:fs';
+import { delimiter, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { loadRegistry, publish, root, web } from './registry.mjs';
 import { preparePreviewAssets } from './preview-assets.mjs';
+import { configureRust, toolEnvironment, trunkTarget } from './toolchain.mjs';
 
 const mode = process.argv[2];
-const env = { ...process.env };
 const tools = join(root, 'target/tools');
 const bin = join(tools, 'bin');
-env.PATH = [bin, env.PATH].join(delimiter);
+const env = toolEnvironment(process.env, bin);
 
 const TRUNK_VERSION = '0.22.3';
 
@@ -19,51 +19,30 @@ function run(cmd, args, cwd = root) {
   execFileSync(cmd, args, { cwd, env, stdio: 'inherit' });
 }
 
-function trunkTarget() {
-  const arch = { arm64: 'aarch64', x64: 'x86_64' }[process.arch];
-  if (!arch) return null;
-  if (process.platform === 'darwin') return `${arch}-apple-darwin`;
-  if (process.platform === 'win32') return `${arch}-pc-windows-msvc`;
-  if (process.platform === 'linux') {
-    const gnu = Boolean(process.report?.getReport()?.header?.glibcVersionRuntime);
-    return `${arch}-unknown-linux-${gnu ? 'gnu' : 'musl'}`;
-  }
-  return null;
-}
-
 // Prebuilt binaries avoid a 10-30 minute `cargo install` on first run.
 async function installTrunkBinary() {
-  const target = trunkTarget();
+  const glibc = process.platform === 'linux' && process.report.getReport().header.glibcVersionRuntime;
+  const target = trunkTarget(process.platform, process.arch, glibc);
   if (!target) return false;
   const ext = process.platform === 'win32' ? 'zip' : 'tar.gz';
   const base = `https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-${target}`;
+  mkdirSync(tools, { recursive: true });
   const archive = join(tools, `trunk.${ext}`);
   console.log(`Downloading Trunk ${TRUNK_VERSION} for ${target}…`);
   const res = await fetch(`${base}.${ext}`, { redirect: 'follow' });
   if (!res.ok || !res.body) throw new Error(`Trunk download failed: HTTP ${res.status}`);
   await pipeline(Readable.fromWeb(res.body), createWriteStream(archive));
   const sum = await fetch(`${base}.${ext}.sha256`);
+  if (!sum.ok) throw new Error(`Trunk checksum unavailable: HTTP ${sum.status}`);
   const expected = (await sum.text()).trim().split(/\s+/)[0];
   const actual = createHash('sha256').update(readFileSync(archive)).digest('hex');
   if (actual !== expected) throw new Error('Trunk checksum mismatch');
   mkdirSync(bin, { recursive: true });
   execFileSync('tar', ['-xf', archive, '-C', bin]);
+  if (!existsSync(join(bin, process.platform === 'win32' ? 'trunk.exe' : 'trunk')))
+    throw new Error('Missing Trunk executable after extraction');
   rmSync(archive);
   return true;
-}
-
-// Node's spawn does not always resolve rustup the way a shell does on Windows.
-function rustupCommand() {
-  if (process.platform === 'win32') {
-    try {
-      const found = execFileSync('where.exe', ['rustup'], { cwd: root, encoding: 'utf8' })
-        .trim()
-        .split(/\r?\n/)
-        .find(p => p && !p.endsWith('.cmd') && !p.endsWith('.bat'));
-      if (found) return found;
-    } catch {}
-  }
-  return 'rustup';
 }
 
 // Checks the rustc Cargo will actually use, not just rustup's bookkeeping.
@@ -73,21 +52,14 @@ function wasmTargetInstalled() {
       'rustc', ['--print', 'target-libdir', '--target', 'wasm32-unknown-unknown'],
       { cwd: root, env, encoding: 'utf8' },
     ).trim();
-    return existsSync(libdir);
+    return existsSync(libdir) && readdirSync(libdir).some(file => /^libstd-.*\.rlib$/.test(file));
   } catch {
     return false;
   }
 }
 
 async function setup() {
-  const rustup = rustupCommand();
-  // A separate Homebrew rustc can shadow the rustup target used by Cargo.
-  try {
-    const rustc = execFileSync(rustup, ['which', 'rustc'], { cwd: root, encoding: 'utf8' }).trim();
-    env.PATH = [dirname(rustc), env.PATH].join(delimiter);
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
+  const rustup = configureRust(root, env);
   if (!wasmTargetInstalled()) {
     try {
       run(rustup, ['target', 'add', 'wasm32-unknown-unknown']);
@@ -132,6 +104,19 @@ function build(rebuildPreview = true) {
   console.log('Published registry and documentation for', items.map(item => item.name).join(', '));
 }
 
+if (mode === 'test') {
+  configureRust(root, env);
+  run('cargo', ['test', '--workspace', '--locked']);
+  process.exit(0);
+}
+if (mode === 'setup') {
+  await setup();
+  run('rustc', ['-vV']);
+  run('trunk', ['--version']);
+  run('cargo', ['check', '--workspace', '--locked']);
+  run('cargo', ['check', '-p', 'previews', '--locked', '--target', 'wasm32-unknown-unknown']);
+  process.exit(0);
+}
 if (!['check', 'registry', 'dev', 'build'].includes(mode)) throw new Error('Expected check, registry, dev or build');
 if (mode === 'dev' || mode === 'build') await setup();
 build();
@@ -150,8 +135,8 @@ if (mode === 'dev' || mode === 'build') {
     let needsPreview = false;
     for (const dir of ['crates/registry', 'apps/previews']) {
       watch(join(root, dir), { recursive: true }, (_, file) => {
-        if (file && !/\.(rs|json|toml|html)$/.test(file)) return;
-        if (!file?.endsWith('.json')) needsPreview = true;
+        if (file && !/\.(rs|json|toml|html|mdx)$/.test(file)) return;
+        if (!file || !/\.(json|mdx)$/.test(file)) needsPreview = true;
         clearTimeout(timer);
         timer = setTimeout(() => {
           try {

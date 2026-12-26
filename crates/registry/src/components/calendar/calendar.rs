@@ -1,15 +1,16 @@
 use crate::primitives::theme::Theme;
 use chrono::{Datelike, Duration, Local, Months, NaiveDate};
 use gpui::{
-    App, ElementId, Entity, FontWeight, PathBuilder, Rgba,
-    Role, Window, canvas, div, point, prelude::*, px,
+    AnimationExt, App, ElementId, Entity, FontWeight, PathBuilder, Rgba, Role, SpringAnimation,
+    SpringConfig, Window, canvas, div, point, prelude::*, px,
 };
 use std::rc::Rc;
 
 type SelectHandler = Rc<dyn Fn(NaiveDate, &mut Window, &mut App)>;
 type DisabledPredicate = Rc<dyn Fn(NaiveDate) -> bool>;
 
-const DAY_SIZE: f32 = 32.;
+const DAY_SIZE: f32 = 28.;
+const EASE: SpringConfig = SpringConfig::new(900., 60., 1.);
 const GRID_GAP: f32 = 4.;
 
 #[derive(IntoElement)]
@@ -79,10 +80,7 @@ impl Calendar {
         self
     }
 
-    pub fn disabled(
-        mut self,
-        predicate: impl Fn(NaiveDate) -> bool + 'static,
-    ) -> Self {
+    pub fn disabled(mut self, predicate: impl Fn(NaiveDate) -> bool + 'static) -> Self {
         self.disabled = Some(Rc::new(predicate));
         self
     }
@@ -174,29 +172,18 @@ impl SelectionConfig {
 }
 
 impl RenderOnce for Calendar {
-    fn render(
-        self,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = Theme::current(cx).palette();
         let today = Local::now().date_naive();
 
         let initial_selection = self.controlled.unwrap_or(self.initial);
 
-        let initial_month = self
-            .initial_month
-            .or(initial_selection)
-            .unwrap_or(today);
+        let initial_month = self.initial_month.or(initial_selection).unwrap_or(today);
 
-        let (state, focus) = window.with_element_namespace(
-            self.id.clone(),
-            |window| {
+        let (state, focus, hovered, nav_hover) =
+            window.with_element_namespace(self.id.clone(), |window| {
                 let state = window.use_state(cx, |_, _| {
-                    CalendarState::new(
-                        initial_month,
-                        initial_selection,
-                    )
+                    CalendarState::new(initial_month, initial_selection)
                 });
 
                 let focus = window
@@ -206,16 +193,15 @@ impl RenderOnce for Calendar {
                     .read(cx)
                     .clone();
 
-                (state, focus)
-            },
-        );
+                let hovered = window.use_state(cx, |_, _| None::<NaiveDate>);
+                let nav_hover = window.use_state(cx, |_, _| None::<bool>);
+                (state, focus, hovered, nav_hover)
+            });
 
         let month = state.read(cx).month;
         let focused = state.read(cx).focused;
 
-        let selected = self
-            .controlled
-            .unwrap_or(state.read(cx).selected);
+        let selected = self.controlled.unwrap_or(state.read(cx).selected);
 
         let config = SelectionConfig {
             controlled: self.controlled.is_some(),
@@ -227,47 +213,50 @@ impl RenderOnce for Calendar {
 
         // Month navigation.
 
-        let previous_state = state.clone();
-        let next_state = state.clone();
-
+        let nav = |forward: bool| {
+            let key = if forward { "next" } else { "previous" };
+            let state = state.clone();
+            let hover = nav_hover.clone();
+            let enabled = can_navigate(month, forward, config.min, config.max);
+            let over = enabled && *hover.read(cx) == Some(forward);
+            navigation_button(key, forward, colors.foreground, colors.secondary)
+                .when(!enabled, |s| s.opacity(0.35).aria_description("Disabled"))
+                .when(enabled, |button| {
+                    button
+                        .focusable()
+                        .tab_stop(true)
+                        .cursor_pointer()
+                        .on_hover(move |over, _, cx| {
+                            if *over || *hover.read(cx) == Some(forward) {
+                                hover.write(cx, over.then_some(forward));
+                            }
+                        })
+                        .active(|s| s.relative().top(px(1.)))
+                        .on_click(move |_, _, cx| {
+                            state.update(cx, |state, cx| {
+                                state.navigate(forward);
+                                cx.notify();
+                            });
+                        })
+                })
+                .with_spring(
+                    key,
+                    SpringAnimation::new(EASE).to(over as u8 as f32),
+                    move |s, t| s.bg(colors.secondary.opacity(t)),
+                )
+        };
         let header = div()
             .flex()
             .items_center()
             .justify_between()
-            .child(
-                navigation_button(
-                    "previous",
-                    false,
-                    colors.foreground,
-                    colors.border,
-                )
-                .on_click(move |_, _, cx| {
-                    previous_state.update(cx, |state, cx| {
-                        state.navigate(false);
-                        cx.notify();
-                    });
-                }),
-            )
+            .child(nav(false))
             .child(
                 div()
                     .text_size(px(14.))
                     .font_weight(FontWeight::MEDIUM)
                     .child(month.format("%B %Y").to_string()),
             )
-            .child(
-                navigation_button(
-                    "next",
-                    true,
-                    colors.foreground,
-                    colors.border,
-                )
-                .on_click(move |_, _, cx| {
-                    next_state.update(cx, |state, cx| {
-                        state.navigate(true);
-                        cx.notify();
-                    });
-                }),
-            );
+            .child(nav(true));
 
         // Weekday headings.
 
@@ -277,7 +266,7 @@ impl RenderOnce for Calendar {
             ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
         };
 
-        let mut weekday_row = div().flex().gap(px(GRID_GAP));
+        let mut weekday_row = div().flex();
 
         for day in weekdays {
             weekday_row = weekday_row.child(
@@ -299,7 +288,7 @@ impl RenderOnce for Calendar {
         let dates = month_grid(month, self.monday_first);
 
         for week in dates.chunks(7) {
-            let mut row = div().flex().gap(px(GRID_GAP));
+            let mut row = div().flex();
 
             for &date in week {
                 let outside = date.month() != month.month();
@@ -317,55 +306,65 @@ impl RenderOnce for Calendar {
                 let day_config = config.clone();
                 let day_focus = focus.clone();
 
-                let cell = div()
-                    .id(date.format("%Y-%m-%d").to_string())
-                    .role(Role::Button)
-                    .aria_label(
-                        date.format("%A, %B %d, %Y").to_string(),
-                    )
-                    .size(px(DAY_SIZE))
-                    .flex_shrink_0()
+                let hover = hovered.clone();
+                let over = !disabled && *hover.read(cx) == Some(date);
+                let key = date.format("%Y-%m-%d").to_string();
+                let foreground = if outside || disabled {
+                    colors.muted
+                } else {
+                    colors.foreground
+                };
+                // Independent springs let selection settle while the pointer moves to another day.
+                let face = div()
+                    .size_full()
                     .flex()
                     .items_center()
                     .justify_center()
-                    .rounded_md()
-                    .border_1()
-                    .border_color(gpui::rgba(0x00000000))
-                    .text_size(px(13.))
-                    .text_color(colors.foreground)
-                    .when(outside, |cell| {
-                        cell.text_color(colors.muted)
+                    .rounded(px(7.))
+                    .text_size(px(12.8))
+                    .child(date.day().to_string())
+                    .with_spring(
+                        "selection",
+                        SpringAnimation::new(EASE).to(is_selected as u8 as f32),
+                        move |s, t| {
+                            s.bg(colors.foreground.opacity(t))
+                                .text_color(foreground.blend(colors.background.opacity(t)))
+                        },
+                    );
+                let cell = div()
+                    .id(key.clone())
+                    .role(Role::Button)
+                    .aria_label(date.format("%A, %B %d, %Y").to_string())
+                    .aria_selected(is_selected)
+                    .size(px(DAY_SIZE))
+                    .flex_none()
+                    .rounded(px(8.))
+                    .when(is_focused && focus.is_focused(window), |s| {
+                        s.shadow(vec![
+                            gpui::BoxShadow::new(px(0.), px(0.), colors.muted.opacity(0.5).into())
+                                .spread_radius(px(2.)),
+                        ])
                     })
-                    .when(is_today, |cell| {
-                        cell.border_color(colors.border)
-                            .font_weight(FontWeight::MEDIUM)
-                    })
-                    .when(is_selected, |cell| {
-                        cell.bg(colors.foreground)
-                            .text_color(colors.background)
-                    })
-                    .when(
-                        is_focused && focus.is_focused(window),
-                        |cell| cell.border_color(colors.focus),
-                    )
-                    .when(disabled, |cell| cell.opacity(0.35))
-                    .when(!disabled, |cell| {
-                        cell.cursor_pointer()
-                            .hover(move |style| {
-                                style.border_color(colors.focus)
+                    .when(disabled, |s| s.opacity(0.5).aria_description("Disabled"))
+                    .when(!disabled, |s| {
+                        s.cursor_pointer()
+                            .on_hover(move |over, _, cx| {
+                                if *over || *hover.read(cx) == Some(date) {
+                                    hover.write(cx, over.then_some(date));
+                                }
                             })
+                            .active(|s| s.relative().top(px(1.)))
                             .on_click(move |_, window, cx| {
                                 day_focus.focus(window, cx);
-
-                                day_config.select(
-                                    date,
-                                    &day_state,
-                                    window,
-                                    cx,
-                                );
+                                day_config.select(date, &day_state, window, cx);
                             })
                     })
-                    .child(date.day().to_string());
+                    .child(face)
+                    .with_spring(
+                        key,
+                        SpringAnimation::new(EASE).to((over || is_today) as u8 as f32),
+                        move |s, t| s.bg(colors.background.blend(colors.secondary.opacity(t))),
+                    );
 
                 row = row.child(cell);
             }
@@ -384,9 +383,9 @@ impl RenderOnce for Calendar {
             .track_focus(&focus)
             .flex()
             .flex_col()
-            .gap_3()
-            .p_3()
-            .w(px(7. * DAY_SIZE + 6. * GRID_GAP + 24.))
+            .gap(px(GRID_GAP))
+            .p_2()
+            .w(px(7. * DAY_SIZE + 18.))
             .rounded_lg()
             .border_1()
             .border_color(colors.border)
@@ -396,7 +395,7 @@ impl RenderOnce for Calendar {
             .child(weekday_row)
             .child(grid)
             .on_key_down(move |event, window, cx| {
-                if event.keystroke.modifiers.modified() {
+                if !focus.is_focused(window) || event.keystroke.modifiers.modified() {
                     return;
                 }
 
@@ -404,20 +403,22 @@ impl RenderOnce for Calendar {
                 let key = event.keystroke.key.as_str();
 
                 if matches!(key, "enter" | "space") {
-                    keyboard_config.select(
-                        current,
-                        &keyboard_state,
-                        window,
-                        cx,
-                    );
+                    keyboard_config.select(current, &keyboard_state, window, cx);
 
                     cx.stop_propagation();
                     return;
                 }
 
-                if let Some(date) =
-                    keyboard_target(current, key, monday_first)
-                {
+                if let Some(date) = keyboard_target(current, key, monday_first) {
+                    if keyboard_config
+                        .min
+                        .is_some_and(|min| date < min && date < current)
+                        || keyboard_config
+                            .max
+                            .is_some_and(|max| date > max && date > current)
+                    {
+                        return;
+                    }
                     keyboard_state.update(cx, |state, cx| {
                         state.focus_date(date);
                         cx.notify();
@@ -426,6 +427,21 @@ impl RenderOnce for Calendar {
                     cx.stop_propagation();
                 }
             })
+    }
+}
+
+fn can_navigate(
+    month: NaiveDate,
+    forward: bool,
+    min: Option<NaiveDate>,
+    max: Option<NaiveDate>,
+) -> bool {
+    if forward {
+        month
+            .checked_add_months(Months::new(1))
+            .is_some_and(|next| max.is_none_or(|last| next <= last))
+    } else {
+        month.checked_sub_months(Months::new(1)).is_some() && min.is_none_or(|first| first < month)
     }
 }
 
@@ -445,16 +461,10 @@ fn month_grid(month: NaiveDate, monday_first: bool) -> Vec<NaiveDate> {
 
     let start = first - Duration::days(offset as i64);
 
-    (0..42)
-        .map(|index| start + Duration::days(index))
-        .collect()
+    (0..42).map(|index| start + Duration::days(index)).collect()
 }
 
-fn keyboard_target(
-    date: NaiveDate,
-    key: &str,
-    monday_first: bool,
-) -> Option<NaiveDate> {
+fn keyboard_target(date: NaiveDate, key: &str, monday_first: bool) -> Option<NaiveDate> {
     let weekday = if monday_first {
         date.weekday().num_days_from_monday()
     } else {
@@ -478,7 +488,7 @@ fn navigation_button(
     id: &'static str,
     forward: bool,
     foreground: Rgba,
-    border: Rgba,
+    hover: Rgba,
 ) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
@@ -490,13 +500,10 @@ fn navigation_button(
         })
         .size(px(28.))
         .rounded_md()
-        .border_1()
-        .border_color(border)
-        .cursor_pointer()
+        .focus_visible(move |style| style.bg(hover))
         .flex()
         .items_center()
         .justify_center()
-        .hover(move |style| style.border_color(foreground))
         .child(chevron(forward, foreground))
 }
 
@@ -531,11 +538,17 @@ mod tests {
     }
 
     #[test]
+    fn navigation_stops_at_months_outside_the_limits() {
+        let month = date(2026, 12, 1);
+        assert!(!can_navigate(month, false, Some(month), None));
+        assert!(!can_navigate(month, true, None, Some(date(2026, 12, 31))));
+        assert!(can_navigate(month, true, None, Some(date(2027, 1, 1))));
+        assert!(can_navigate(month, false, Some(date(2026, 11, 30)), None));
+    }
+
+    #[test]
     fn grid_contains_six_weeks() {
-        assert_eq!(
-            month_grid(date(2026, 12, 1), false).len(),
-            42
-        );
+        assert_eq!(month_grid(date(2026, 12, 1), false).len(), 42);
     }
 
     #[test]
@@ -560,18 +573,12 @@ mod tests {
     fn non_leap_year() {
         let grid = month_grid(date(2026, 2, 1), false);
 
-        assert_eq!(
-            grid.iter().filter(|d| d.month() == 2).count(),
-            28,
-        );
+        assert_eq!(grid.iter().filter(|d| d.month() == 2).count(), 28,);
     }
 
     #[test]
     fn next_month_crosses_year() {
-        let mut state = CalendarState::new(
-            date(2026, 12, 1),
-            None,
-        );
+        let mut state = CalendarState::new(date(2026, 12, 1), None);
 
         state.navigate(true);
 
@@ -580,10 +587,7 @@ mod tests {
 
     #[test]
     fn previous_month_crosses_year() {
-        let mut state = CalendarState::new(
-            date(2026, 1, 1),
-            None,
-        );
+        let mut state = CalendarState::new(date(2026, 1, 1), None);
 
         state.navigate(false);
 
@@ -594,10 +598,7 @@ mod tests {
     fn navigation_preserves_selection() {
         let selected = date(2026, 12, 23);
 
-        let mut state = CalendarState::new(
-            selected,
-            Some(selected),
-        );
+        let mut state = CalendarState::new(selected, Some(selected));
 
         state.navigate(true);
 
@@ -643,10 +644,7 @@ mod tests {
             min: None,
             max: None,
             disabled: Some(Rc::new(|date| {
-                matches!(
-                    date.weekday(),
-                    chrono::Weekday::Sat | chrono::Weekday::Sun
-                )
+                matches!(date.weekday(), chrono::Weekday::Sat | chrono::Weekday::Sun)
             })),
             on_select: None,
         };

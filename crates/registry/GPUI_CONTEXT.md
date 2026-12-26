@@ -6,9 +6,9 @@ This guide applies the [official GPUI book](https://gpui.rs/docs/) to the copyab
 
 ## Trace a button click
 
-1. The [example view](src/components/button/example.rs) owns the count. During each render it builds a button with a stable ID, a changing label and a listener bound to the view.
+1. The [counter starter](templates/counter.rs) owns the count. During each render it builds a button with a stable ID, a variant label and a listener bound to the view.
 2. [Button](src/components/button/button.rs) owns the GPUI `div`, accessible name, focus and activation. Its `RenderOnce` applies size and variant styles, then attaches interaction handlers only when enabled.
-3. When the user activates the control, `cx.listener` gives the callback mutable access to the view. It increments the count and calls `cx.notify()`. GPUI rebuilds the affected UI on a subsequent frame. The ID stays the same even though the label changes.
+3. When the user activates the control, `cx.listener` gives the callback mutable access to the view. It increments the count and calls `cx.notify()`. GPUI rebuilds the affected UI on a subsequent frame. The example updates the count below the controls. The [counter demo](src/components/button/demos/counter.rs) changes the label while keeping its ID stable.
 
 Use that division of responsibility for new controls. For example, a checkbox can accept an ID, label, checked value and change callback. The parent owns the value, the control draws the mark and exposes the checked state, and GPUI handles activation. A form reset can then change the value without synchronizing two copies.
 
@@ -47,13 +47,28 @@ See [Entities and Data Flow](https://gpui.rs/docs/concepts/entities/) and [Conte
 
 - Keep the path of ancestor IDs plus the control's ID unique and stable. Use a record ID for reorderable rows. Changing a label, count or theme should preserve identity.
 - For ordinary activation, use GPUI’s `.id(...).focusable().tab_stop(true).on_click(...)` directly. A focused clickable element already handles Enter and Space. Adding another handler for the same keys can fire a callback twice. Provide visible keyboard focus in both palettes.
-- **Tab traversal needs host wiring.** `.tab_stop(true)` marks a destination. A host must bind Tab and Shift-Tab to call `window.focus_next(cx)` and `window.focus_prev(cx)`. The shared example launcher currently supplies no such bindings. Test focus traversal separately from clicking a control and pressing Space.
+- **Tab traversal needs host wiring.** `.tab_stop(true)` marks a destination. A host must bind Tab and Shift-Tab to call `window.focus_next(cx)` and `window.focus_prev(cx)`. The native showcase handles both keys. The web preview leaves Tab traversal to the browser. Test focus traversal separately from clicking a control and pressing Space.
 - For programmatic focus, create a `FocusHandle` once, retain it and use `.track_focus(&handle)`. For menus and popovers, decide where focus moves on opening and where it returns on dismissal.
 - For shortcuts, define named actions, register bindings once in the host and set a matching `.key_context(...)` on the focus path. Handle with `.on_action(...)`. Capture travels toward focus and continues by default. Bubbling travels back toward the root and stops at a handler unless it calls `cx.propagate()`.
-- Give each control a meaningful role and accessible name. The [theme toggle](src/components/theme_toggle/theme_toggle.rs) overrides the button role with `Role::Switch` and exposes its value through `.aria_toggled(...)`. Keep names stable for switches. Route additional assistive actions through `.on_a11y_action(...)` to the same state updates as pointer input.
+- Give each control a meaningful role and accessible name. The [Switch](src/components/switch/switch.rs) used by the theme toggle sets `Role::Switch` and exposes its value through `.aria_toggled(...)`. Keep names stable for switches. Route additional assistive actions through `.on_a11y_action(...)` to the same state updates as pointer input.
 - Verify name, state, activation and focus with a native screen reader. Check contrast and larger text. A browser preview alone cannot verify native AccessKit behavior.
 
 See [Focus](https://gpui.rs/docs/concepts/focus/), [Actions and Key Bindings](https://gpui.rs/docs/concepts/actions/) and [Accessibility](https://gpui.rs/docs/app/accessibility/).
+
+## Motion
+
+Use [progress](src/primitives/motion/motion.rs) during rendering for a reversible
+transition. Supply a stable ID, target boolean, duration in milliseconds,
+window and app. For repeated controls, scope the ID with
+`window.with_element_namespace`. The helper samples GPUI’s clock, starts
+at the initial target and requests frames only while moving.
+
+[Accordion](src/components/accordion/accordion.rs) measures the unsqueezed
+child during prepaint, clips the parent to a fraction of its height and
+uses that fraction for chevron rotation. Keep the panel mounted until its
+collapse finishes. Check rapid reversals, a wrapped label, an initially
+open item and resizing. [Theme Toggle](src/components/theme_toggle/theme_toggle.rs)
+updates the global immediately and animates only the knob.
 
 ## Theme, rendering and latency
 

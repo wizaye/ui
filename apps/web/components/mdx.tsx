@@ -1,3 +1,4 @@
+import { ExpandableCode } from './expandable-code';
 import { ComponentPreview } from './component-preview';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
@@ -7,6 +8,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ComponentPreview,
+    ExpandableCode,
     Tab,
     Tabs,
     ...components,

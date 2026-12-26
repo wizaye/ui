@@ -1,8 +1,10 @@
+use crate::primitives::motion::progress;
 use crate::primitives::theme::Theme;
 use gpui::{
-    AnyElement, App, ElementId, FocusHandle, PathBuilder, Rgba, Role, SharedString, Window, canvas,
-    div, point, prelude::*, px,
+    AnyElement, App, BoxShadow, ElementId, FocusHandle, PathBuilder, Rgba, Role, SharedString,
+    TextAlign, Window, canvas, div, point, prelude::*, px, rgb,
 };
+use std::cell::Cell;
 
 struct Item {
     key: SharedString,
@@ -17,6 +19,9 @@ pub struct Accordion {
     items: Vec<Item>,
     multiple: bool,
     initial: Vec<SharedString>,
+    disabled: Vec<SharedString>,
+    bordered: bool,
+    rtl: bool,
 }
 
 impl Accordion {
@@ -26,6 +31,9 @@ impl Accordion {
             items: Vec::new(),
             multiple: false,
             initial: Vec::new(),
+            disabled: Vec::new(),
+            bordered: false,
+            rtl: false,
         }
     }
 
@@ -40,6 +48,22 @@ impl Accordion {
             title: title.into(),
             content: content.into_any_element(),
         });
+        self
+    }
+
+    /// Disable a trigger by its stable key and skip it during keyboard navigation.
+    pub fn disabled_item(mut self, key: impl Into<SharedString>) -> Self {
+        self.disabled.push(key.into());
+        self
+    }
+
+    pub fn bordered(mut self) -> Self {
+        self.bordered = true;
+        self
+    }
+
+    pub fn rtl(mut self) -> Self {
+        self.rtl = true;
         self
     }
 
@@ -92,67 +116,126 @@ impl RenderOnce for Accordion {
                 .items
                 .iter()
                 .map(|item| {
-                    window
-                        .use_keyed_state(item.key.clone(), cx, |_, cx| {
-                            cx.focus_handle().tab_stop(true)
-                        })
-                        .read(cx)
-                        .clone()
+                    if self.disabled.contains(&item.key) {
+                        return None;
+                    }
+                    Some(
+                        window
+                            .use_keyed_state(item.key.clone(), cx, |_, cx| {
+                                cx.focus_handle().tab_stop(true)
+                            })
+                            .read(cx)
+                            .clone(),
+                    )
                 })
                 .collect();
             (selection, handles)
         });
 
-        let mut group = div().id(self.id).w_full().text_color(colors.foreground);
+        let mut group = div()
+            .id(self.id.clone())
+            .w_full()
+            .when(self.bordered, |s| {
+                s.border_1().border_color(colors.border).rounded(px(10.))
+            })
+            .when(self.rtl, |s| s.text_align(TextAlign::Right))
+            .text_color(colors.foreground);
         for (index, item) in self.items.into_iter().enumerate() {
             let open = selection.read(cx).0.contains(&item.key);
+            let (fraction, height) = window.with_element_namespace(self.id.clone(), |window| {
+                window.with_element_namespace(item.key.clone(), |window| {
+                    let fraction = progress("expand", open, 200, window, cx);
+                    let height = window.use_state(cx, |_, _| Cell::new(px(0.)));
+                    (fraction, height)
+                })
+            });
             let selection = selection.clone();
             let key = item.key.clone();
             let trigger = div()
                 .id("trigger")
-                .track_focus(&handles[index])
                 .role(Role::Button)
                 .aria_label(item.title.clone())
                 .aria_expanded(open)
-                .cursor_pointer()
+                .when(self.rtl, |s| s.flex_row_reverse())
                 .flex()
-                .items_center()
+                .items_start()
                 .justify_between()
                 .gap_3()
-                .py_3()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(gpui::transparent_black())
+                .py(px(10.))
+                .line_height(px(20.))
                 .text_size(px(14.))
                 .font_weight(gpui::FontWeight::MEDIUM)
-                .hover(|style| style.underline())
-                .focus_visible(move |style| style.text_color(colors.focus).underline())
-                .child(item.title)
-                .child(chevron(open, colors.muted))
-                .on_click(move |_, _, cx| {
-                    selection.update(cx, |state, cx| {
-                        state.toggle(key.clone(), multiple);
-                        cx.notify();
-                    });
-                });
+                .child(div().flex_1().min_w_0().child(item.title))
+                .child(
+                    div()
+                        .mt(px(2.))
+                        .flex_none()
+                        .child(chevron(fraction, colors.muted)),
+                );
+            let trigger = if let Some(handle) = &handles[index] {
+                trigger
+                    .track_focus(handle)
+                    .cursor_pointer()
+                    .hover(|style| style.underline())
+                    .focus_visible(|s| {
+                        s.bg(colors.background)
+                            .border_color(rgb(0xa3a3a3))
+                            .shadow(vec![
+                                BoxShadow::new(px(0.), px(0.), rgb(0xa3a3a3).opacity(0.5).into())
+                                    .spread_radius(px(3.)),
+                            ])
+                    })
+                    .on_click(move |_, _, cx| {
+                        selection.update(cx, |state, cx| {
+                            state.toggle(key.clone(), multiple);
+                            cx.notify();
+                        });
+                    })
+            } else {
+                trigger.opacity(0.5).aria_description("Disabled")
+            };
 
             group = group.child(
                 div()
                     .id(item.key)
+                    .when(self.bordered, |s| s.px_4())
                     .when(index > 0, |row| {
                         row.border_t_1().border_color(colors.border)
                     })
                     .child(trigger)
-                    .when(open, |row| {
+                    .when(open || fraction > 0., |row| {
+                        // Measure the full child even while its parent clips the visible part.
+                        let visible = height.read(cx).get() * fraction;
                         row.child(
                             div()
-                                .pb_3()
-                                .text_size(px(13.))
-                                .line_height(px(20.))
-                                .text_color(colors.muted)
-                                .child(item.content),
+                                .flex()
+                                .flex_col()
+                                .overflow_hidden()
+                                .when(fraction < 1., |panel| panel.h(visible))
+                                .on_children_prepainted(move |bounds, _, cx| {
+                                    if let Some(content) = bounds.first() {
+                                        height.read(cx).set(content.size.height);
+                                    }
+                                })
+                                .child(
+                                    div()
+                                        .flex_none()
+                                        .w_full()
+                                        .pb(px(10.))
+                                        .text_size(px(14.))
+                                        .line_height(px(20.))
+                                        .text_color(colors.foreground)
+                                        .child(item.content),
+                                ),
                         )
                     }),
             );
         }
 
+        let handles: Vec<_> = handles.into_iter().flatten().collect();
         group.on_key_down(move |event, window, cx| {
             if event.keystroke.modifiers.modified() {
                 return;
@@ -177,16 +260,18 @@ fn move_focus(handles: &[FocusHandle], key: &str, window: &mut Window, cx: &mut 
     cx.stop_propagation();
 }
 
-fn chevron(open: bool, color: Rgba) -> impl IntoElement {
+fn chevron(fraction: f32, color: Rgba) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |bounds, _, window, _| {
             let center = bounds.center();
-            let dy = px(if open { -2. } else { 2. });
+            let (sin, cos) = (fraction * std::f32::consts::PI).sin_cos();
+            let rotate =
+                |x: f32, y: f32| center + point(px(x * cos - y * sin), px(x * sin + y * cos));
             let mut path = PathBuilder::stroke(px(1.5));
-            path.move_to(center + point(px(-4.), -dy));
-            path.line_to(center + point(px(0.), dy));
-            path.line_to(center + point(px(4.), -dy));
+            path.move_to(rotate(-4., -2.));
+            path.line_to(rotate(0., 2.));
+            path.line_to(rotate(4., -2.));
             if let Ok(path) = path.build() {
                 window.paint_path(path, color);
             }

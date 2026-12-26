@@ -82,9 +82,14 @@ pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
     if !cargo.contains_key("dependencies") {
         cargo["dependencies"] = toml_edit::Item::Table(Table::new());
     }
-    let add_gpui = cargo["dependencies"].get("gpui").is_none();
-    if add_gpui {
-        cargo["dependencies"]["gpui"] = value("0.3");
+    let mut changed = false;
+    for (name, version) in std::iter::once(("gpui", "0.3"))
+        .chain(items.iter().flat_map(|item| item.crates.iter().copied()))
+    {
+        if cargo["dependencies"].get(name).is_none() {
+            cargo["dependencies"][name] = value(version);
+            changed = true;
+        }
     }
 
     // Check every requested item and module layout before writing any files.
@@ -142,9 +147,9 @@ pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
             println!("Updated {}", path.display());
         }
     }
-    if add_gpui {
+    if changed {
         fs::write(manifest, cargo.to_string())?;
-        println!("Added gpui 0.3 to Cargo.toml");
+        println!("Updated Cargo.toml dependencies");
     }
     Ok(())
 }

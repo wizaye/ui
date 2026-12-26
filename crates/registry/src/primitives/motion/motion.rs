@@ -1,0 +1,134 @@
+use gpui::{App, ElementId, Window};
+use std::{cell::Cell, time::Duration};
+
+#[derive(Clone, Copy)]
+struct Transition {
+    from: f32,
+    to: f32,
+    start: Duration,
+}
+
+// Invert the horizontal part of cubic-bezier(0.4, 0, 0.2, 1).
+// Time is x, not the curve parameter.
+fn standard(t: f32) -> f32 {
+    if t <= 0. || t >= 1. {
+        return t.clamp(0., 1.);
+    }
+    let (mut lo, mut hi) = (0., 1.);
+    for _ in 0..16 {
+        let u = (lo + hi) * 0.5;
+        let x = u * (1.2 + u * (-1.8 + 1.6 * u));
+        if x < t {
+            lo = u;
+        } else {
+            hi = u;
+        }
+    }
+    let u = (lo + hi) * 0.5;
+    u * u * (3. - 2. * u)
+}
+
+impl Transition {
+    fn sample(&self, now: Duration, duration: Duration) -> f32 {
+        let elapsed = now.saturating_sub(self.start);
+        if elapsed >= duration || self.from == self.to {
+            return self.to;
+        }
+        let t = elapsed.as_secs_f32() / duration.as_secs_f32();
+        self.from + (self.to - self.from) * standard(t)
+    }
+
+    fn advance(&mut self, target: f32, now: Duration, duration: Duration) -> f32 {
+        let current = self.sample(now, duration);
+        if target != self.to {
+            *self = Self {
+                from: current,
+                to: target,
+                start: now,
+            };
+        }
+        current
+    }
+}
+
+/// Ease between 0 and 1. The initial frame starts at its destination.
+/// The GPUI clock works in both native windows and single-threaded WASM.
+pub fn progress(
+    id: impl Into<ElementId>,
+    active: bool,
+    milliseconds: u64,
+    window: &mut Window,
+    cx: &mut App,
+) -> f32 {
+    transition(id, if active { 1. } else { 0. }, milliseconds, window, cx)
+}
+
+/// Follow a finite numeric target. Retarget from the current interpolated value.
+pub fn transition(
+    id: impl Into<ElementId>,
+    target: f32,
+    milliseconds: u64,
+    window: &mut Window,
+    cx: &mut App,
+) -> f32 {
+    let target = if target.is_finite() { target } else { 0. };
+    let now = cx.background_executor().now();
+    let state = window.use_keyed_state(id, cx, |_, _| {
+        (
+            now,
+            Cell::new(Transition {
+                from: target,
+                to: target,
+                start: Duration::ZERO,
+            }),
+        )
+    });
+    let (origin, motion) = state.read(cx);
+    let mut transition = motion.get();
+    let current = transition.advance(
+        target,
+        now.saturating_duration_since(*origin),
+        Duration::from_millis(milliseconds),
+    );
+    motion.set(transition);
+    if current != target {
+        window.request_animation_frame();
+    }
+    current
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn progress_changes_start_from_the_visible_percentage() {
+        let ms = Duration::from_millis;
+        let mut t = Transition {
+            from: 13.,
+            to: 13.,
+            start: ms(0),
+        };
+        assert_eq!(t.advance(66., ms(500), ms(150)), 13.);
+        let visible = t.sample(ms(575), ms(150));
+        assert!((visible - 54.105).abs() < 0.01);
+        assert_eq!(t.advance(90., ms(575), ms(150)), visible);
+        assert_eq!(t.advance(90., ms(725), ms(150)), 90.);
+    }
+
+    #[test]
+    fn interrupted_motion_reverses_without_jumping() {
+        let ms = Duration::from_millis;
+        let mut t = Transition {
+            from: 0.,
+            to: 0.,
+            start: ms(0),
+        };
+        assert_eq!(t.advance(1., ms(0), ms(200)), 0.);
+        let halfway = t.sample(ms(100), ms(200));
+        assert!((halfway - 0.77556).abs() < 0.0001);
+        assert_eq!(t.advance(0., ms(100), ms(200)), halfway);
+        assert!(t.advance(0., ms(200), ms(200)) < halfway);
+        assert_eq!(t.advance(0., ms(300), ms(200)), 0.);
+    }
+}

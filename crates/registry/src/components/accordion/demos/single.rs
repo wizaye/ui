@@ -1,5 +1,23 @@
-gpui::div().w_full().max_w(gpui::px(380.)).px_4().child(
-    Accordion::new("delivery")
-        .item("pickup", "Store pickup", "Ready within two hours.")
-        .item("shipping", "Standard shipping", "Arrives in three to five days."),
-)
+gpui::div()
+    .w_full()
+    .max_w(gpui::px(416.))
+    .px_4()
+    .min_h(gpui::px(204.))
+    .child(
+        Accordion::new("single")
+            .item(
+                "profile",
+                "Profile",
+                "Edit your name, photo and public bio.",
+            )
+            .item(
+                "security",
+                "Security",
+                "Review active sessions and sign-in methods.",
+            )
+            .item(
+                "billing",
+                "Billing",
+                "Update your payment method and download invoices.",
+            ),
+    )
