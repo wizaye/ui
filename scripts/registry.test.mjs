@@ -153,6 +153,15 @@ test('Calendar publishes its Cargo dependency in JSON and manual setup', t => {
   assert.deepEqual(item.dependencies, { gpui: '0.3', chrono: '0.4.46' });
   const page = readFileSync(join(dir, 'content/docs/components/calendar.mdx'), 'utf8');
   assert.ok(page.includes('cargo add gpui@0.3 chrono@0.4.46'));
+  const calendar = loadRegistry().find(item => item.name === 'calendar');
+  assert.deepEqual(calendar.demos.map(d => d.id), [
+    'single', 'range', 'caption', 'presets', 'time', 'booked', 'custom_days', 'week_numbers',
+    'default_selected', 'disabled_dates', 'date_constraints', 'monday_first', 'outside_days', 'rtl',
+  ]);
+  for (const demo of calendar.demos) {
+    assert.ok(page.includes(`<ComponentPreview name="calendar/${demo.id}"`));
+    assert.ok(page.includes(demo.source.trim()));
+  }
 });
 
 test('theming replaces the component page and installs the shared switch', t => {
@@ -194,9 +203,9 @@ test('Badge publishes its shared primitives and all six runnable examples', t =>
 
 test('RTL previews use Arabic labels and the bundled Arabic font', () => {
   const items = loadRegistry();
-  for (const name of ['accordion', 'badge', 'button']) {
+  for (const name of ['accordion', 'badge', 'button', 'calendar']) {
     const { source } = items.find(item => item.name === name).demos.find(d => d.id === 'rtl');
-    assert.match(source, /\p{Script=Arabic}/u);
+    assert.match(source, /\p{Script=Arabic}|\.arabic\(\)/u);
     assert.doesNotMatch(source, /\p{Script=Hebrew}/u);
     assert.match(source, /font_family\("Noto Sans Arabic"\)/);
   }

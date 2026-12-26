@@ -1,6 +1,6 @@
 {
   "title": "Calendar",
-  "description": "Pick a date with the mouse or keyboard. Use the arrows above the grid to change months.",
+  "description": "Pick a date or a range. Use the month and year menus to jump to a specific date.",
   "registryDependencies": [
     "theme"
   ],
@@ -9,7 +9,7 @@
   },
   "previewHeight": 340,
   "usage": [
-    "use crate::components::calendar::Calendar;",
+    "use crate::components::calendar::{Calendar, CaptionLayout, DateRange};",
     "Calendar::new(\"calendar\")\n    .on_select(|date, _, _| {\n        println!(\"Selected: {}\", date);\n    })"
   ],
   "demos": [
@@ -18,6 +18,48 @@
       "title": "Controlled selection",
       "description": "Select a day to update the date below the grid. Pass the value back through `.selected()` when the parent view owns the selection.",
       "previewHeight": 380
+    },
+    {
+      "id": "range",
+      "title": "Range Calendar",
+      "description": "Choose the first and last day in either order. A third click starts a new range. The second month appears when the window has room.",
+      "previewHeight": 340
+    },
+    {
+      "id": "caption",
+      "title": "Month and Year Selector",
+      "description": "Choose a month or year without stepping through every month. Press Escape to dismiss the menu.",
+      "previewHeight": 340
+    },
+    {
+      "id": "presets",
+      "title": "Presets",
+      "description": "Use `gpui-ui add button` for the shortcuts. Each one updates the selected day and the displayed month together.",
+      "previewHeight": 380
+    },
+    {
+      "id": "time",
+      "title": "Date and Time Picker",
+      "description": "Choose a day and an available time slot. This example uses `gpui-ui add button` and combines the selection into a local date and time without a time zone.",
+      "previewHeight": 410
+    },
+    {
+      "id": "booked",
+      "title": "Booked Dates",
+      "description": "Strike through unavailable dates and block mouse and keyboard selection. The example uses the same booked days each month.",
+      "previewHeight": 340
+    },
+    {
+      "id": "custom_days",
+      "title": "Custom Cell Size",
+      "description": "Give each day a second line for a nightly rate. Weekend prices differ from weekday prices.",
+      "previewHeight": 420
+    },
+    {
+      "id": "week_numbers",
+      "title": "Week Numbers",
+      "description": "The first week contains January 1. Turn off fixed weeks to hide empty rows after the last day of the month.",
+      "previewHeight": 340
     },
     {
       "id": "default_selected",
@@ -48,6 +90,12 @@
       "title": "Outside days",
       "description": "Hide adjacent months while keeping the six-week grid at a fixed height.",
       "previewHeight": 340
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "Show Gregorian month and weekday labels in Arabic. Navigation arrows and the Left and Right keys follow the mirrored grid.",
+      "previewHeight": 340
     }
   ],
   "api": {
@@ -61,6 +109,18 @@
     ".monday_first(bool)": "Start the week on Monday. Defaults to false.",
     ".show_outside_days(bool)": "Display dates from adjacent months. Defaults to true.",
     ".on_select(handler)": "Register a callback invoked when a valid date is selected.",
-    "Keyboard": "Arrow keys navigate dates. Home and End navigate within a week. Page Up and Page Down change months. Enter or Space selects the focused date."
-  }
+    "Keyboard": "Arrow keys navigate dates. Home and End navigate within a week. Page Up and Page Down change months. Enter or Space selects the focused date.",
+    ".range(DateRange) / .default_range(DateRange)": "Use a parent-controlled range or an initial range. Start empty with DateRange::default().",
+    ".on_range_change(handler)": "Receive a DateRange after each pick. Its end is None until the second date is chosen.",
+    ".month(date) / .on_month_change(handler)": "Control the first visible month and receive its first day when navigation changes it.",
+    ".months(count)": "Request 1 to 12 consecutive months. The number shown depends on the window width. Multiple months hide outside days.",
+    ".caption_layout(CaptionLayout)": "Label (default) or Dropdown for month and year selection.",
+    ".booked(predicate)": "Strike through matching dates and disable them as endpoints.",
+    ".cell_size(px) / .padding(px)": "Set the square day size (28 px by default, minimum 24 px) and outer padding (8 px by default).",
+    ".day_note(callback)": "Return an optional String below each day in the displayed month. Allow room with a larger cell size.",
+    ".week_numbers(bool)": "Show the week number before each row. Defaults to false.",
+    ".fixed_weeks(bool)": "Render six rows (default) or stop after the last week of the month.",
+    ".rtl() / .arabic()": "Mirror the grid and arrow keys. The Arabic option also translates month and weekday names."
+  },
+  "composition": "Calendar uses Gregorian dates from `chrono`. Use `.default_selected()` for an initial value or pass `.selected()` and update it in `.on_select()`. Keep the same calendar ID when your view renders again."
 }
