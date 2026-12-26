@@ -45,7 +45,7 @@
     {
       "id": "rtl",
       "title": "RTL",
-      "description": "Mirror the trigger and align the panel text to the right with `.rtl()`.",
+      "description": "Use `.rtl()` to align Arabic text to the right and move the chevron to the left.",
       "previewHeight": 260
     },
     {

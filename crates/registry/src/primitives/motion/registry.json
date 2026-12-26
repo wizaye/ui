@@ -7,6 +7,7 @@
     "let fraction = progress(\"details\", expanded, 200, window, cx);"
   ],
   "api": {
+    "spinner(size, window, cx)": "Draw a rotating arc in the current text color. Use 12 px inside a badge or 16 px inside a button.",
     "progress(id, active, milliseconds, window, cx)": "Call during rendering with a stable ID. Returns 0 when inactive and 1 when active, with eased intermediate values during a transition.",
     "transition(id, target, milliseconds, window, cx)": "Animate a numeric value with the standard cubic B\u00e9zier curve (0.4, 0, 0.2, 1). The first frame starts at the target."
   }

@@ -66,7 +66,7 @@ cargo check --workspace --locked
 cargo run -p showcase -- accordion
 ```
 
-Try `accordion/multiple`, `badge`, `button`, `calendar`, `checkbox`, `progress`, `switch` or `theme_toggle` in place of `accordion`. The main Accordion example starts with one panel open. Switch headings to see the content resize and the chevrons rotate together.
+Try `accordion/multiple`, `badge/variants`, `badge/rtl`, `button`, `calendar`, `checkbox`, `progress`, `switch` or `theme_toggle` in place of `accordion`. The main Accordion example starts with one panel open. Switch headings to see the content resize and the chevrons rotate together.
 
 ## Local documentation
 

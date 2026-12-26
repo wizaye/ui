@@ -175,3 +175,29 @@ test('theming replaces the component page and installs the shared switch', t => 
     assert.ok(page.includes('/docs/installation#install-the-cli'));
   }
 });
+
+test('Badge publishes its shared primitives and all six runnable examples', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  const badge = items.find(item => item.name === 'badge');
+  assert.deepEqual(badge.files.map(file => file.path),
+    ['src/primitives/theme.rs', 'src/primitives/motion.rs', 'src/components/badge.rs']);
+  assert.deepEqual(badge.demos.map(demo => demo.id),
+    ['variants', 'with_icon', 'spinner', 'link', 'custom_colors', 'rtl']);
+  const page = readFileSync(join(dir, 'content/docs/components/badge.mdx'), 'utf8');
+  for (const demo of badge.demos) {
+    assert.ok(page.includes(`<ComponentPreview name="badge/${demo.id}"`));
+    assert.ok(page.includes(demo.source.trim()));
+  }
+});
+
+test('RTL previews use Arabic labels and the bundled Arabic font', () => {
+  const items = loadRegistry();
+  for (const name of ['accordion', 'badge', 'button']) {
+    const { source } = items.find(item => item.name === name).demos.find(d => d.id === 'rtl');
+    assert.match(source, /\p{Script=Arabic}/u);
+    assert.doesNotMatch(source, /\p{Script=Hebrew}/u);
+    assert.match(source, /font_family\("Noto Sans Arabic"\)/);
+  }
+});

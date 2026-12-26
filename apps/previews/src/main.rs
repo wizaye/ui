@@ -28,7 +28,7 @@ pub fn start() -> Result<(), wasm_bindgen::JsValue> {
             Cow::Borrowed(include_bytes!("../fonts/Geist-Medium.ttf")),
         ];
         if name.ends_with("/rtl") {
-            fonts.push(Cow::Borrowed(include_bytes!("../fonts/NotoSansHebrew.ttf")));
+            fonts.push(Cow::Borrowed(include_bytes!("../fonts/NotoSansArabic.ttf")));
         }
         cx.text_system()
             .add_fonts(fonts)

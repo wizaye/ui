@@ -16,8 +16,9 @@ impl Render for View {
             .gap_2()
             .bg(Theme::current(cx).palette().background)
             .when(cfg!(target_family = "wasm"), |el| el.font_family("Geist"))
-            .child(Badge::new("Published"))
-            .child(Badge::new("Draft").variant(BadgeVariant::Secondary))
-            .child(Badge::new("Archived").variant(BadgeVariant::Outline))
+            .child(Badge::new("Badge"))
+            .child(Badge::new("Secondary").variant(BadgeVariant::Secondary))
+            .child(Badge::new("Destructive").variant(BadgeVariant::Destructive))
+            .child(Badge::new("Outline").variant(BadgeVariant::Outline))
     }
 }

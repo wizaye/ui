@@ -78,7 +78,7 @@
     {
       "id": "rtl",
       "title": "RTL",
-      "description": "Place the leading icon on the right in a right-to-left layout."
+      "description": "Use `.trailing()` to place the upload arrow to the right of the Arabic label."
     },
     {
       "id": "disabled",

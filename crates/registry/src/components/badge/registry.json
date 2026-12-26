@@ -1,10 +1,50 @@
 {
   "title": "Badge",
-  "description": "Display a short status or category alongside content.",
-  "registryDependencies": ["theme"],
-  "usage": ["use crate::components::badge::Badge;", "Badge::new(\"Published\")"],
+  "description": "Highlight a status, count, or category beside a title or in a list.",
+  "registryDependencies": ["theme", "motion"],
+  "usage": [
+    "use crate::components::badge::{Badge, BadgeVariant, checkmark};",
+    "Badge::new(\"Draft\").variant(BadgeVariant::Secondary)"
+  ],
+  "demos": [
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Use a solid fill for emphasis, a muted fill for supporting information, and destructive for errors. Outline and ghost keep the background visible."
+    },
+    {
+      "id": "with_icon",
+      "title": "With Icon",
+      "description": "Place a 12 px icon before or after the label. Keep the status in the text so the icon can stay decorative."
+    },
+    {
+      "id": "spinner",
+      "title": "With Spinner",
+      "description": "Show an animated indicator while work is in progress. Replace it with a checkmark when the task finishes."
+    },
+    {
+      "id": "link",
+      "title": "Link",
+      "description": "Call `.link()` with a stable ID and a URL to make any variant a keyboard-accessible link. Tab to the badge and press Enter to open the GPUI documentation."
+    },
+    {
+      "id": "custom_colors",
+      "title": "Custom Colors",
+      "description": "Pair a light background with dark text and swap them in dark mode. Use the theme toggle to try both."
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "Reverse the row for Arabic and call `.rtl()` on a badge to put its leading icon on the right."
+    }
+  ],
   "api": {
-    "Badge::new(label)": "The visible status or category.",
-    ".variant(BadgeVariant)": "Primary (default), Secondary or Outline."
+    "Badge::new(label)": "Create a non-interactive label with the primary style.",
+    ".variant(BadgeVariant)": "Primary (default), Secondary, Destructive, Outline, Ghost or Link. Link controls the underline on hover. Add a URL with .link() to enable navigation.",
+    ".leading(element) / .trailing(element)": "Add a GPUI element before or after the text.",
+    ".rtl()": "Swap the leading and trailing positions.",
+    ".link(id, url)": "Open the URL on activation. Use a unique ID for each link.",
+    ".colors(background, foreground)": "Override the fill and text with two GPUI Rgba values.",
+    "checkmark()": "Draw a 12 px checkmark in the current text color."
   }
 }

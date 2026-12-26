@@ -1,0 +1,5 @@
+gpui::div()
+    .flex()
+    .gap_2()
+    .child(Badge::new("Verified").variant(BadgeVariant::Secondary).leading(checkmark()))
+    .child(Badge::new("Saved").variant(BadgeVariant::Outline).trailing(checkmark()))

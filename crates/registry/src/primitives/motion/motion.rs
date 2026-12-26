@@ -97,6 +97,41 @@ pub fn transition(
     current
 }
 
+/// Draw a rotating arc in the inherited text color. Size is in logical pixels.
+pub fn spinner(size: f32, window: &mut Window, cx: &mut App) -> impl gpui::IntoElement {
+    let size = size.max(6.);
+    use gpui::{PathBuilder, canvas, point, prelude::*, px};
+    let start = window.use_state(cx, |_, cx| cx.background_executor().now());
+    canvas(
+        |_, _, _| (),
+        move |bounds, _, window, cx| {
+            let angle = cx
+                .background_executor()
+                .now()
+                .duration_since(*start.read(cx))
+                .as_secs_f32()
+                * std::f32::consts::TAU;
+            let mut path = PathBuilder::stroke(px(1.5));
+            for step in 0..=24 {
+                let (sin, cos) = (angle + step as f32 * 0.2).sin_cos();
+                let p =
+                    bounds.center() + point(px((size / 2. - 2.) * cos), px((size / 2. - 2.) * sin));
+                if step == 0 {
+                    path.move_to(p);
+                } else {
+                    path.line_to(p);
+                }
+            }
+            if let Ok(path) = path.build() {
+                window.paint_path(path, window.text_style().color);
+            }
+            window.request_animation_frame();
+        },
+    )
+    .size(px(size))
+    .flex_none()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

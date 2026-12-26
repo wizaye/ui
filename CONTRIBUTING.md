@@ -39,7 +39,7 @@ reserved. The folder name determines the module, docs route and JSON filename.
 
 Use [Button](crates/registry/src/components/button/button.rs) as the Rust
 template for interactive controls and [Badge](crates/registry/src/components/badge/badge.rs)
-for display-only components. Keep the three files together.
+for status labels with optional links. Keep the three files together.
 
 | File | What to write |
 | --- | --- |

@@ -179,7 +179,14 @@ impl RenderOnce for Accordion {
                 trigger
                     .track_focus(handle)
                     .cursor_pointer()
-                    .hover(|style| style.underline())
+                    // GPUI draws underlines past the right edge of RTL runs.
+                    .hover(|style| {
+                        if self.rtl {
+                            style.bg(colors.secondary)
+                        } else {
+                            style.underline()
+                        }
+                    })
                     .focus_visible(|s| {
                         s.bg(colors.background)
                             .border_color(rgb(0xa3a3a3))
