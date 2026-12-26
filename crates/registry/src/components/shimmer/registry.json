@@ -1,0 +1,15 @@
+{
+  "title": "Shimmer",
+  "description": "Sweep a highlight across a status label during a short wait.",
+  "previewHeight": 150,
+  "registryDependencies": [],
+  "usage": [
+    "use crate::components::shimmer::Shimmer;",
+    "Shimmer::new(\"loading\", \"Preparing preview…\")"
+  ],
+  "api": {
+    ".duration(duration)": "Set the time for one pass of the highlight.",
+    ".once()": "Stop after the first pass.",
+    ".enabled(enabled)": "Disable the highlight while keeping the label visible."
+  }
+}

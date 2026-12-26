@@ -1,0 +1,19 @@
+{
+  "title": "Button Group",
+  "description": "Join related actions with shared edges and spacing.",
+  "previewHeight": 480,
+  "registryDependencies": [
+    "button",
+    "input",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::button_group::{ButtonGroup, GroupButton};",
+    "ButtonGroup::new(\"tools\").child(GroupButton::new(\"Copy\"))"
+  ],
+  "api": {
+    ".vertical()": "Stack the controls in a column.",
+    ".separator()": "Draw a boundary between groups of actions.",
+    ".child(button)": "Add a GroupButton with its own click handler."
+  }
+}

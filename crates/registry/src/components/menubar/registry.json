@@ -1,0 +1,18 @@
+{
+  "title": "Menubar",
+  "description": "Organize application commands in a horizontal menu strip.",
+  "previewHeight": 510,
+  "registryDependencies": [
+    "dropdown_menu",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::menubar::Menubar;",
+    "Menubar::new(\"main\", self.open)\n    .on_open_change(cx.listener(|view, value: &Option<usize>, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".on_open_change(handler)": "Store the active menu index or None when closed.",
+    ".menu(menu)": "Append a top-level menu with its own items."
+  }
+}

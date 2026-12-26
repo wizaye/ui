@@ -1,0 +1,5 @@
+gpui::div().flex().items_center().gap_3()
+    .child(Skeleton::new("photo").size(gpui::px(40.)).rounded_full())
+    .child(gpui::div().flex().flex_col().gap_2()
+        .child(Skeleton::new("name").w(gpui::px(160.)).h(gpui::px(14.)))
+        .child(Skeleton::new("role").w(gpui::px(100.)).h(gpui::px(12.))))

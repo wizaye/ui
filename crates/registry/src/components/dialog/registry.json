@@ -1,0 +1,20 @@
+{
+  "title": "Dialog",
+  "description": "Open a focused task above the current view.",
+  "previewHeight": 460,
+  "registryDependencies": [
+    "button",
+    "icons",
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::dialog::Dialog;",
+    "Dialog::new(\"editor\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".trigger(trigger)": "Supply the element that opens the dialog.",
+    ".initial_focus(handle)": "Choose the focus handle for the first interactive field.",
+    ".on_open_change(handler)": "Update the parent when the dialog opens or closes."
+  }
+}

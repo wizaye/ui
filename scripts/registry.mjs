@@ -59,6 +59,8 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
   for (const item of items.values()) {
     const imports = item.file.content.matchAll(/\bcrate::(components|primitives)::([a-z][a-z0-9_]*)/g);
     for (const [, group, name] of imports) {
+      // Exported macros refer to their own module through $crate.
+      if (name === item.name && group === item.type + 's') continue;
       if (!item.registryDependencies.includes(name) || items.get(name)?.type + 's' !== group)
         throw new Error(`${item.name}: declare ${group}/${name} in registryDependencies`);
     }
@@ -147,7 +149,15 @@ description: ${JSON.stringify(description)}
     ].join('\n\n');
   }
   if (item.guide) parts.push(item.guide);
-  if (example) parts.push(preview(name, item, example));
+  if (example) {
+    parts.push(preview(name, item, example));
+    const extras = new Set();
+    for (const [, group, dep] of example.matchAll(/\bcrate::(components|primitives)::([a-z][a-z0-9_]*)/g)) {
+      if (!item.files.some(file => file.path === `src/${group}/${dep}.rs`))
+        extras.add(`[${dep.replaceAll('_', ' ')}](/docs/${group}/${dep})`);
+    }
+    if (extras.size) parts.push('The full preview also uses ' + [...extras].join(', ') + '.');
+  }
   parts.push('## Installation', installation(item));
   if (usage.length) parts.push('## Usage', ...usage.map(snippet => code('rust', snippet)));
   if (item.composition) parts.push('## Composition', item.composition);
@@ -187,7 +197,7 @@ export function publish(items, dest = web) {
     outputs.set(`content/docs/${route}.mdx`, page(item, version));
   }
   // Only prune outputs from the generator, never hand-written guides or assets.
-  for (const [folder, suffix] of [['public/r', '.json'], ['content/docs', '.mdx'], ...groups.map(g => ['content/docs/' + g, '.mdx'])]) {
+  for (const [folder, suffix] of [['public/r', '.json'], ['public/r/source', '.json'], ['content/docs', '.mdx'], ...groups.map(g => ['content/docs/' + g, '.mdx'])]) {
     mkdirSync(join(dest, folder), { recursive: true });
     for (const file of readdirSync(join(dest, folder))) {
       const path = folder + '/' + file;

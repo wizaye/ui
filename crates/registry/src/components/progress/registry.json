@@ -1,6 +1,6 @@
 {
   "title": "Progress",
-  "description": "Show how much of a task is complete. The bar below starts at 13% and advances to 66% after half a second.",
+  "description": "Show how much work has finished. The example advances from 13% to 66% after half a second.",
   "registryDependencies": [
     "theme",
     "motion"
@@ -19,10 +19,19 @@
       "id": "label",
       "title": "Label",
       "description": "Display the task name and percentage above the bar."
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "The bar starts at the right edge and fills toward the left.",
+      "previewHeight": 155
     }
   ],
   "api": {
-    "Progress::new(id, label, percent)": "Use a stable ID and an accessible task name. The fill eases to each new value over 150 ms. Values are clamped to 0\u2013100. Non-finite values become zero.",
-    ".show_label()": "Display the name and percentage. The track fills its parent width."
-  }
+    "Progress::new(id, label, percent)": "Use a stable ID and an accessible task name. The fill eases to each new value over 150 ms. Values are clamped to 0–100. Non-finite values become zero.",
+    ".show_label()": "Display the name and percentage. The track fills its parent width.",
+    ".show_value(bool)": "Show or hide the numeric percentage independently of the label.",
+    ".rtl()": "Fill from right to left and mirror the label row."
+  },
+  "composition": "Keep the task name accessible even when the label is hidden. Call `.show_label()` for the name and percentage together, then `.show_value(false)` to hide just the number."
 }

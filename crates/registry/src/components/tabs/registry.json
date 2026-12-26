@@ -1,0 +1,18 @@
+{
+  "title": "Tabs",
+  "description": "Switch between related panels without leaving the current view.",
+  "previewHeight": 300,
+  "registryDependencies": [
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::tabs::Tabs;",
+    "Tabs::new(\"settings\", self.tab).tab(\"Profile\").tab(\"Security\")\n    .on_select(cx.listener(|view, value: &usize, _, cx| {\n        view.tab = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".full_width(full_width)": "Spread the triggers across the available width.",
+    ".tab(label)": "Append a label in the same order as the panels.",
+    ".on_select(handler)": "Use the selected index to render the matching panel."
+  }
+}

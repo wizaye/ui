@@ -1,0 +1,17 @@
+{
+  "title": "Popover",
+  "description": "Anchor a compact editing surface to a button.",
+  "previewHeight": 460,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::popover::Popover;",
+    "Popover::new(\"settings\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".trigger(trigger)": "Anchor the overlay to the opening control.",
+    ".initial_focus(handle)": "Send focus to an editor when the panel opens.",
+    ".side(side)": "Select a preferred edge for the panel."
+  }
+}

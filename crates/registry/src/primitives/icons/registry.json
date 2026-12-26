@@ -1,0 +1,9 @@
+{
+  "title": "Icons",
+  "description": "Draw a bundled vector icon with the surrounding text color.",
+  "registryDependencies": [],
+  "usage": [
+    "use crate::primitives::icons::{icon, CHECK};",
+    "icon(CHECK)"
+  ]
+}

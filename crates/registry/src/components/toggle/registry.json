@@ -1,0 +1,16 @@
+{
+  "title": "Toggle",
+  "description": "Turn an individual toolbar action on or off.",
+  "previewHeight": 160,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::toggle::Toggle;",
+    "Toggle::new(\"bookmark\", self.bookmarked).child(\"Bookmark\")\n    .on_toggle(cx.listener(|view, value: &bool, _, cx| {\n        view.bookmarked = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".on_toggle(handler)": "Save the requested pressed state and notify the view.",
+    ".variant(variant)": "Choose an outlined style for a standalone action."
+  }
+}

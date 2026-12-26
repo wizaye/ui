@@ -1,0 +1,17 @@
+{
+  "title": "Typography",
+  "description": "Use a consistent hierarchy for headings, paragraphs and inline text.",
+  "previewHeight": 460,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::typography::Typography;",
+    "Typography::h2(\"Getting started\")"
+  ],
+  "api": {
+    "Typography::h2(text)": "Start a section below the main heading.",
+    "Typography::lead(text)": "Introduce a longer piece of text.",
+    "Typography::inline_code(text)": "Distinguish a short identifier from surrounding prose."
+  }
+}

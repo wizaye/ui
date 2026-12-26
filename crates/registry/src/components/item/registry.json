@@ -1,0 +1,17 @@
+{
+  "title": "Item",
+  "description": "Present a title, related information and an action in a compact row.",
+  "previewHeight": 240,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::item::Item;",
+    "Item::new(\"Sync\").description(\"Last run five minutes ago\")"
+  ],
+  "api": {
+    ".media(media)": "Add an image or icon before the title.",
+    ".actions(actions)": "Place controls at the end of the row.",
+    ".on_click(handler)": "Make the row interactive with a stable ID."
+  }
+}

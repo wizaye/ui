@@ -1,0 +1,20 @@
+{
+  "title": "Context Menu",
+  "description": "Offer actions at the pointer when the user opens a context menu.",
+  "previewHeight": 520,
+  "registryDependencies": [
+    "dropdown_menu",
+    "popover",
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::context_menu::ContextMenu;",
+    "ContextMenu::new(\"canvas\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".trigger(trigger)": "Set the region that responds to a secondary click.",
+    ".submenu(submenu)": "Group less frequent commands in a nested menu.",
+    ".item(item)": "Add a MenuItem and attach its selection handler."
+  }
+}

@@ -199,6 +199,11 @@ when relevant. Remove private paths and credentials from logs.
   `pnpm dev` after changing the generator scripts themselves.
 - **The WASM target is missing.** Run `rustup target add wasm32-unknown-unknown`
   with the workspace's stable toolchain, then restart `pnpm dev`.
+- **Docs pages fail with `Cannot find module 'fumadocs-mdx/webpack/mdx'`.**
+  Turbopack detects the repository root (via `pnpm-lock.yaml`) as its project
+  root and resolves MDX webpack loaders from there. The root
+  `devDependencies.fumadocs-mdx` entry exists so pnpm links the package into
+  the root `node_modules`; keep it and re-run `pnpm install` if it disappears.
 - **Docs compile but native Cargo fails on macOS.** Compare `rustc --version`
   with `rustup run stable rustc --version`. If an older Homebrew compiler
   shadows Homebrew rustup, run the following in the native terminal.

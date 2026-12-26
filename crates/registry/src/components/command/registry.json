@@ -1,0 +1,20 @@
+{
+  "title": "Command",
+  "description": "Search grouped actions and run the highlighted command.",
+  "previewHeight": 410,
+  "registryDependencies": [
+    "dialog",
+    "icons",
+    "input",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::command::Command;",
+    "Command::new(\"actions\").placeholder(\"Find an action\")"
+  ],
+  "api": {
+    ".empty(empty)": "Explain what to try when no items match.",
+    ".auto_focus(auto_focus)": "Move focus to the search input when it appears.",
+    ".group(group)": "Organize related commands under one heading."
+  }
+}

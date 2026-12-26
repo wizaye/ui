@@ -1,0 +1,27 @@
+{
+  "title": "Input",
+  "description": "Edit one line of text with selection, clipboard and IME support.",
+  "previewHeight": 200,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::input::TextInput;",
+    "let email = cx.new(|cx| TextInput::new(cx).placeholder(\"Email\"));"
+  ],
+  "api": {
+    ".default_value(text)": "Seed the editable text when creating the entity.",
+    ".password()": "Mask the displayed characters.",
+    ".text()": "Read the current contents from the entity.",
+    ".set_invalid(invalid, cx)": "Update the error styling after validation."
+  },
+  "demos": [
+    {
+      "id": "invalid",
+      "title": "Invalid field",
+      "description": "Set the invalid state when a value fails validation. Include a message that explains the expected format.",
+      "previewHeight": 155
+    }
+  ],
+  "composition": "Create the entity once when the view starts. Keep it on the view and pass a clone to `.child()` so editing state survives a redraw."
+}

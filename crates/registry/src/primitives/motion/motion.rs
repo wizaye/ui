@@ -1,4 +1,7 @@
 use gpui::{App, ElementId, Window};
+
+/// Critically damped spring for quick control state changes.
+pub const CONTROL_SPRING: gpui::SpringConfig = gpui::SpringConfig::new(900., 60., 1.);
 use std::{cell::Cell, time::Duration};
 
 #[derive(Clone, Copy)]

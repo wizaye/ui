@@ -1,0 +1,20 @@
+{
+  "title": "Combobox",
+  "description": "Filter a list by typing and choose one matching value.",
+  "previewHeight": 440,
+  "registryDependencies": [
+    "icons",
+    "input",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::combobox::Combobox;",
+    "Combobox::new(\"project\", self.value.clone(), self.open)\n    .option(\"api\", \"API\").option(\"web\", \"Website\")\n    .on_change(cx.listener(|view, value: &gpui::SharedString, _, cx| {\n        view.value = Some(value.clone());\n        cx.notify();\n    }))\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".option(value, label)": "Pair a stable value with the text people search for.",
+    ".on_change(handler)": "Store the selected value separately from the query.",
+    ".on_open_change(handler)": "Keep the popup state in sync with the trigger."
+  }
+}

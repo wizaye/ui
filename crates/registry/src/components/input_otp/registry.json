@@ -1,0 +1,19 @@
+{
+  "title": "Input OTP",
+  "description": "Enter a short verification code in individually drawn slots.",
+  "previewHeight": 180,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::input_otp::InputOtp;",
+    "let code = cx.new(|cx| InputOtp::new(6, cx));"
+  ],
+  "api": {
+    ".group_size(size)": "Break long codes into smaller groups of slots.",
+    ".alphanumeric()": "Allow letters as well as digits.",
+    ".is_complete()": "Check that every slot contains a character before submission."
+  },
+  "composition": "Create the entity once when the view starts. Keep it on the view and pass a clone to `.child()` so editing state survives a redraw."
+}

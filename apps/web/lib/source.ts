@@ -1,7 +1,8 @@
 import { llms, loader } from 'fumadocs-core/source';
 import { docsRoute } from './shared';
-import { defineDocs } from 'fumadocs-mdx/macro';
+import { defineCollections, defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+import { z } from 'zod';
 
 const docs = defineDocs({
   dir: 'content/docs',
@@ -25,4 +26,18 @@ export const docsLlms = llms(source, {
 ${await page.data.getText('processed')}`,
   // link to the files under `/llms.mdx`
   renderUrl: (item) => (/^\/.*\.(md|txt)$/.test(item.url) ? `/llms.mdx${item.url}` : item.url),
+});
+
+const changelog = defineCollections({
+  type: 'doc',
+  dir: 'content/changelog',
+  // the timeline renders every entry, so load them upfront
+  async: false,
+  schema: pageSchema.extend({
+    date: z.iso.date().or(z.date()),
+  }),
+});
+
+export const changelogSource = loader(changelog.toFumadocsSource(), {
+  baseUrl: '/changelog',
 });

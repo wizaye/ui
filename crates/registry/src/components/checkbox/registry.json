@@ -2,13 +2,39 @@
   "title": "Checkbox",
   "description": "Select one or more options from a list.",
   "registryDependencies": [
-    "theme"
+    "theme",
+    "motion",
+    "icons"
   ],
   "usage": [
     "use crate::components::checkbox::Checkbox;",
     "Checkbox::new(\"terms\", \"Accept terms and conditions\", self.checked)\n    .on_change(cx.listener(|view, checked, _, cx| {\n        view.checked = *checked;\n        cx.notify();\n    }))"
   ],
   "demos": [
+    {
+      "id": "description",
+      "title": "Description",
+      "description": "Click the label or its supporting text to change the setting.",
+      "previewHeight": 155
+    },
+    {
+      "id": "invalid",
+      "title": "Invalid state",
+      "description": "The error clears when the required option is enabled.",
+      "previewHeight": 155
+    },
+    {
+      "id": "group",
+      "title": "Group",
+      "description": "Keep each selection independent with a unique ID and a separate value.",
+      "previewHeight": 185
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "description": "Install Table with `gpui-ui add table`. Select a file to highlight its row.",
+      "previewHeight": 230
+    },
     {
       "id": "indeterminate",
       "title": "Indeterminate",
@@ -18,12 +44,25 @@
       "id": "disabled",
       "title": "Disabled",
       "description": "Keep the current value visible when the setting is unavailable."
+    },
+    {
+      "id": "rtl",
+      "title": "RTL",
+      "description": "Mirror the control and label for Arabic.",
+      "previewHeight": 155
     }
   ],
   "api": {
     "Checkbox::new(id, label, checked)": "Pass a stable ID, the visible label and the current value from your view.",
     ".on_change(handler)": "Receive the next boolean value, window and app. Update your view and call cx.notify(). Without a handler the value is read-only.",
     ".disabled(bool)": "Dim the control and skip focus and activation.",
-    ".indeterminate(bool)": "Show a partial selection. Activating a mixed checkbox requests true."
-  }
+    ".indeterminate(bool)": "Show a partial selection. Activating a mixed checkbox requests true.",
+    ".description(text)": "Place supporting text below the label. The whole row is clickable.",
+    ".invalid(bool)": "Show a validation error without changing the current value.",
+    ".rtl()": "Mirror the control and label for right-to-left text.",
+    ".focus_handle(handle)": "Supply a focus handle to focus the control from your view.",
+    ".label_weight(weight)": "Set the label weight. The default is medium.",
+    ".plain_label(bool)": "Use a compact line height for a single-line label."
+  },
+  "composition": "Keep the checked value in the parent view. Use the same ID for each render so the border and fill can animate between states. Click the label or press Space while focused to toggle it. Use a radio group when only one choice is allowed."
 }

@@ -1,0 +1,17 @@
+{
+  "title": "Kbd",
+  "description": "Display a key or shortcut alongside its action.",
+  "previewHeight": 180,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::kbd::Kbd;",
+    "Kbd::new(\"Esc\")"
+  ],
+  "api": {
+    ".on_tooltip()": "Adjust contrast when the key appears in a tooltip.",
+    "Kbd::new(keys)": "Use a short label such as Esc or Return."
+  }
+}

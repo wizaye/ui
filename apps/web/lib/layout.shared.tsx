@@ -3,6 +3,10 @@ import { appName } from './shared';
 
 export function baseOptions(): BaseLayoutProps {
   return {
+    links: [
+      { text: 'Docs', url: '/docs', active: 'nested-url' },
+      { text: 'Changelog', url: '/changelog' },
+    ],
     nav: {
       title: appName,
     },

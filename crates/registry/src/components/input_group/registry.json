@@ -1,0 +1,18 @@
+{
+  "title": "Input Group",
+  "description": "Place icons, units or actions inside a text field’s border.",
+  "previewHeight": 190,
+  "registryDependencies": [
+    "input",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::input_group::InputGroup;",
+    "InputGroup::new(search)"
+  ],
+  "api": {
+    ".leading(addon)": "Place an icon before the text.",
+    ".trailing(addon)": "Add a unit or action after the editable area.",
+    ".block_end(addon)": "Put a toolbar below the field."
+  }
+}

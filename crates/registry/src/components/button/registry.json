@@ -103,7 +103,8 @@
     ".rounded_full()": "Round the ends completely.",
     ".full_width()": "Fill the available width for a text button.",
     ".joined(left, right)": "Flatten shared edges and overlap adjacent borders.",
-    "arrow_up()": "Draw a 16 px arrow using the current text color."
+    "arrow_up()": "Draw a 16 px arrow using the current text color.",
+    ".expanded(open)": "Report whether a menu or panel controlled by this button is open."
   },
   "previewHeight": 240
 }

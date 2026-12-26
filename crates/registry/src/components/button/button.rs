@@ -39,6 +39,7 @@ pub struct Button {
     icon_only: bool,
     pill: bool,
     full_width: bool,
+    expanded: Option<bool>,
     joined: (bool, bool),
     disabled: bool,
     on_click: Option<ClickHandler>,
@@ -56,6 +57,7 @@ impl Button {
             icon_only: false,
             pill: false,
             full_width: false,
+            expanded: None,
             joined: (false, false),
             disabled: false,
             on_click: None,
@@ -104,6 +106,12 @@ impl Button {
         self
     }
 
+    /// Indicate whether the menu or panel controlled by this button is open.
+    pub fn expanded(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
+        self
+    }
+
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self
@@ -141,6 +149,7 @@ impl RenderOnce for Button {
         let mut base = div()
             .id(self.id)
             .role(Role::Button)
+            .when_some(self.expanded, |s, open| s.aria_expanded(open))
             .aria_label(self.label.clone())
             .flex()
             .flex_shrink_0()

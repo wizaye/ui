@@ -1,0 +1,18 @@
+{
+  "title": "Tooltip",
+  "description": "Explain an action on hover without taking space in the layout.",
+  "previewHeight": 220,
+  "registryDependencies": [
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::tooltip::Tooltip;",
+    "Tooltip::new(\"hint\", \"Save changes\").trigger(button)"
+  ],
+  "api": {
+    ".trigger(trigger)": "Attach the hint to the control it describes.",
+    ".shortcut(keys)": "Display a keyboard shortcut beside the hint.",
+    ".side(side)": "Set the preferred position relative to the trigger."
+  }
+}

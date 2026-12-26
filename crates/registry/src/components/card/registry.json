@@ -1,0 +1,17 @@
+{
+  "title": "Card",
+  "description": "Group a heading, supporting content and actions in a bordered surface.",
+  "previewHeight": 430,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::card::Card;",
+    "Card::new().title(\"Account\").description(\"Manage your profile.\")"
+  ],
+  "api": {
+    ".cover(cover)": "Place media above the heading.",
+    ".action(action)": "Add a control beside the title.",
+    ".footer(footer)": "Put the next step below the body."
+  }
+}

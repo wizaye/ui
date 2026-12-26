@@ -1,0 +1,17 @@
+{
+  "title": "Avatar",
+  "description": "Identify a person with a photo or fallback initials.",
+  "previewHeight": 190,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::avatar::Avatar;",
+    "Avatar::new(\"KL\").badge()"
+  ],
+  "api": {
+    ".badge()": "Mark the avatar with a status dot.",
+    ".radius(radius)": "Adjust the corner radius for square profile images.",
+    ".src(src)": "Load a photo from a URI and keep the initials as a fallback."
+  }
+}

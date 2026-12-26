@@ -1,0 +1,6 @@
+gpui::div()
+    .w_full()
+    .max_w(gpui::px(320.))
+    .px_4()
+    .when(cfg!(target_family = "wasm"), |s| s.font_family("Noto Sans Arabic"))
+    .child(Progress::new("upload", "رفع الملفات", 64.).show_label().rtl())

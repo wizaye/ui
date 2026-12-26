@@ -1,0 +1,26 @@
+{
+  "title": "Toggle Group",
+  "description": "Coordinate single or multiple selections across a row of toggles.",
+  "previewHeight": 170,
+  "registryDependencies": [
+    "theme",
+    "toggle"
+  ],
+  "usage": [
+    "use crate::components::toggle_group::{ToggleGroup, ToggleGroupMode};",
+    "ToggleGroup::new(\"format\", ToggleGroupMode::Multiple)\n    .item(\"Bold\").item(\"Italic\")\n    .selected(self.selected.iter().copied())\n    .on_change(cx.listener(|view, value: &Vec<usize>, _, cx| {\n        view.selected = value.clone();\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".item(content)": "Add a control for each choice in order.",
+    ".selected(selected)": "Pass the active indices on each render.",
+    ".on_change(handler)": "Replace the stored selection with the returned indices."
+  },
+  "demos": [
+    {
+      "id": "multiple",
+      "title": "Multiple selection",
+      "description": "Choose any combination of text styles. Selecting a pressed item again clears it.",
+      "previewHeight": 145
+    }
+  ]
+}

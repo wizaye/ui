@@ -1,0 +1,17 @@
+{
+  "title": "Field",
+  "description": "Pair a form control with its label, help text and validation errors.",
+  "previewHeight": 700,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::field::Field;",
+    "Field::new().label(\"Email\").required(true).child(email)"
+  ],
+  "api": {
+    ".error(error)": "Show a validation message for this field.",
+    ".label(label)": "Name the control and mark it required when appropriate.",
+    ".description(description)": "Explain the expected format below the label."
+  }
+}

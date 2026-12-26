@@ -1,0 +1,20 @@
+{
+  "title": "Form",
+  "description": "Keep form values, validation and submission in one view model.",
+  "previewHeight": 530,
+  "registryDependencies": [
+    "field",
+    "input",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::form::Form;",
+    "let form = cx.new(|_| Form::new(String::new()));"
+  ],
+  "api": {
+    ".mode(mode)": "Choose when to validate before the first submission.",
+    ".should_focus_error(focus)": "Move focus to the first invalid control on submission.",
+    "Form::new(defaults)": "Provide initial values that implement Clone and PartialEq.",
+    ".values()": "Read the current values without resetting edits."
+  }
+}

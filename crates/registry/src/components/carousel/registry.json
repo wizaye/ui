@@ -1,0 +1,19 @@
+{
+  "title": "Carousel",
+  "description": "Move through a row of slides using arrow controls or a drag.",
+  "previewHeight": 320,
+  "registryDependencies": [
+    "icons",
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::carousel::Carousel;",
+    "Carousel::new(\"gallery\", self.index).slide(\"First\").slide(\"Second\")\n    .on_change(cx.listener(|view, value: &usize, _, cx| {\n        view.index = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".on_change(handler)": "Save the new index after a drag or arrow click.",
+    ".slide(slide)": "Append one element to the track.",
+    ".per_view(count)": "Control how many slides fit in the viewport."
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Hover Card",
+  "description": "Preview related information while the pointer rests on a trigger.",
+  "previewHeight": 390,
+  "registryDependencies": [
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::hover_card::HoverCard;",
+    "HoverCard::new(\"profile\").trigger(name)"
+  ],
+  "api": {
+    ".trigger(trigger)": "Attach the preview to a name or thumbnail.",
+    ".open_delay(delay)": "Wait before showing a preview as the pointer passes over a trigger.",
+    ".close_delay(delay)": "Leave time for the pointer to reach the card."
+  }
+}

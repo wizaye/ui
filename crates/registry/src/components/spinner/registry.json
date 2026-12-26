@@ -1,0 +1,17 @@
+{
+  "title": "Spinner",
+  "description": "Signal ongoing work when a percentage is unavailable.",
+  "previewHeight": 160,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::spinner::Spinner;",
+    "Spinner::new()"
+  ],
+  "api": {
+    ".color(color)": "Choose a color with enough contrast against the parent surface.",
+    ".size(size)": "Match the indicator to the adjacent label or icon."
+  }
+}

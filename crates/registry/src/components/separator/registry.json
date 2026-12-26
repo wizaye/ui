@@ -1,0 +1,16 @@
+{
+  "title": "Separator",
+  "description": "Separate related groups with a horizontal or vertical rule.",
+  "previewHeight": 210,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::separator::Separator;",
+    "Separator::horizontal()"
+  ],
+  "api": {
+    "Separator::horizontal()": "Divide stacked blocks across their width.",
+    "Separator::vertical()": "Separate controls inside a row with a defined height."
+  }
+}

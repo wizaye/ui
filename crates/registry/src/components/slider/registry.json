@@ -1,0 +1,27 @@
+{
+  "title": "Slider",
+  "description": "Set a numeric value by dragging the thumb or pressing arrow keys.",
+  "previewHeight": 170,
+  "registryDependencies": [
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::slider::Slider;",
+    "Slider::new(\"volume\", self.volume).min(0.).max(100.).step(1.)\n    .on_change(cx.listener(|view, value: &f32, _, cx| {\n        view.volume = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".step(step)": "Set the smallest adjustment in the same units as the value.",
+    ".values(values)": "Provide one value per thumb for a range.",
+    ".on_values_change(handler)": "Save all thumb positions together for a range.",
+    ".on_change(handler)": "Store the next single value."
+  },
+  "demos": [
+    {
+      "id": "range",
+      "title": "Range",
+      "description": "Drag the two thumbs to set a minimum and maximum price.",
+      "previewHeight": 165
+    }
+  ]
+}

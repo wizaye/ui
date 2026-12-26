@@ -1,0 +1,20 @@
+{
+  "title": "Select",
+  "description": "Choose one value from a list without editing its text.",
+  "previewHeight": 430,
+  "registryDependencies": [
+    "icons",
+    "input",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::select::{Select, SelectOption};",
+    "Select::new(\"fruit\", self.value.clone(), self.open).placeholder(\"Choose a fruit\")\n    .option(SelectOption::new(\"apple\", \"Apple\"))\n    .option(SelectOption::new(\"pear\", \"Pear\"))\n    .on_change(cx.listener(|view, value: &gpui::SharedString, _, cx| {\n        view.value = Some(value.clone());\n        cx.notify();\n    }))\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".option(option)": "Pair each stored value with its visible label using SelectOption.",
+    ".on_change(handler)": "Save the chosen value in the parent.",
+    ".on_open_change(handler)": "Update the open flag when the menu closes."
+  }
+}

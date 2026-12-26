@@ -1,0 +1,16 @@
+{
+  "title": "Scroll Area",
+  "description": "Scroll content inside a bounded region with a custom scrollbar.",
+  "previewHeight": 290,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::scroll_area::ScrollArea;",
+    "ScrollArea::new(\"activity\").child(content)"
+  ],
+  "api": {
+    ".track_scroll(handle)": "Share a handle with controls that scroll to a specific position.",
+    ".axis(axis)": "Choose the scrolling direction."
+  }
+}

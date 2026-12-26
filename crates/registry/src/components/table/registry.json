@@ -1,0 +1,17 @@
+{
+  "title": "Table",
+  "description": "Arrange records under aligned column headings.",
+  "previewHeight": 480,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::table::{Table, TableColumn};",
+    "Table::new().column(TableColumn::new(\"Name\"))"
+  ],
+  "api": {
+    ".row(cells)": "Provide cells in the same order as the columns.",
+    ".caption(caption)": "Summarize what the records represent.",
+    ".column(column)": "Add a TableColumn for each heading in display order."
+  }
+}

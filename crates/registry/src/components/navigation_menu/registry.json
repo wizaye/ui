@@ -1,0 +1,19 @@
+{
+  "title": "Navigation Menu",
+  "description": "Group related destinations in panels below a navigation bar.",
+  "previewHeight": 480,
+  "registryDependencies": [
+    "dropdown_menu",
+    "icons",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::navigation_menu::NavigationMenu;",
+    "NavigationMenu::new(\"main\", self.open)\n    .on_open_change(cx.listener(|view, value: &Option<usize>, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".on_open_change(handler)": "Use the active index to track which panel is visible.",
+    ".item(item)": "Add a destination or a trigger with a content panel."
+  }
+}

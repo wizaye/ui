@@ -1,0 +1,18 @@
+{
+  "title": "Breadcrumb",
+  "description": "Show the path from a workspace to the current page.",
+  "previewHeight": 360,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::breadcrumb::Breadcrumb;",
+    "Breadcrumb::new(\"path\").item(\"Workspace\").item(\"Settings\")"
+  ],
+  "api": {
+    ".ellipsis()": "Collapse a long section of the path into a placeholder.",
+    ".item(label)": "Append a destination in path order.",
+    ".on_select(handler)": "Use the selected index to navigate to an ancestor."
+  }
+}

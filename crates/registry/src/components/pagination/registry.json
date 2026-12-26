@@ -1,0 +1,18 @@
+{
+  "title": "Pagination",
+  "description": "Move through numbered pages of results.",
+  "previewHeight": 170,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::pagination::Pagination;",
+    "Pagination::new(\"results\", self.page, 12)\n    .on_change(cx.listener(|view, value: &usize, _, cx| {\n        view.page = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".slots(slots)": "Limit the number of visible page links.",
+    ".icon_only(icon_only)": "Use compact arrow controls in narrow layouts.",
+    ".on_change(handler)": "Load the requested page and update the current page number."
+  }
+}

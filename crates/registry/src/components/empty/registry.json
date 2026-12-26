@@ -1,0 +1,16 @@
+{
+  "title": "Empty",
+  "description": "Explain why a view has no content and offer a next action.",
+  "previewHeight": 340,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::empty::Empty;",
+    "Empty::new(\"No files\").description(\"Import a file to get started.\")"
+  ],
+  "api": {
+    ".media(media)": "Add an illustration above the message.",
+    ".footer(footer)": "Offer an action that helps the user populate the view."
+  }
+}

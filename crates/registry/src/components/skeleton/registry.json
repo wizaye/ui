@@ -1,0 +1,25 @@
+{
+  "title": "Skeleton",
+  "description": "Reserve the shape of content while data loads.",
+  "previewHeight": 160,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::skeleton::Skeleton;",
+    "Skeleton::new(\"title\").w(gpui::px(180.)).h(gpui::px(16.))"
+  ],
+  "api": {
+    "Skeleton::new(id)": "Give each placeholder a stable ID for its pulse animation.",
+    ".w(width)": "Match the width of the content being loaded.",
+    ".h(height)": "Reserve enough height to prevent a layout jump."
+  },
+  "demos": [
+    {
+      "id": "profile",
+      "title": "Profile placeholder",
+      "description": "Reserve the avatar and both lines of text while the profile loads.",
+      "previewHeight": 150
+    }
+  ]
+}

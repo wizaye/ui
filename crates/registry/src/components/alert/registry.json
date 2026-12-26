@@ -1,0 +1,25 @@
+{
+  "title": "Alert",
+  "description": "Draw attention to an update without interrupting the task.",
+  "previewHeight": 260,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::alert::Alert;",
+    "Alert::new(\"Backup complete\").description(\"All changes are saved.\")"
+  ],
+  "api": {
+    ".action(action)": "Place a recovery control alongside the message.",
+    ".variant(variant)": "Choose Destructive for failures that need attention."
+  },
+  "demos": [
+    {
+      "id": "destructive",
+      "title": "Destructive",
+      "description": "Explain the failure and give the reader a way to recover.",
+      "previewHeight": 180
+    }
+  ]
+}

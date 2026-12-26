@@ -1,0 +1,14 @@
+{
+  "title": "Aspect Ratio",
+  "description": "Reserve a proportional frame as its parent changes width.",
+  "previewHeight": 280,
+  "registryDependencies": [],
+  "usage": [
+    "use crate::components::aspect_ratio::AspectRatio;",
+    "AspectRatio::new(16.0 / 9.0).child(content)"
+  ],
+  "api": {
+    "AspectRatio::new(ratio)": "Pass width divided by height. A value of 1 produces a square.",
+    ".child(element)": "Place the image or preview inside the frame."
+  }
+}

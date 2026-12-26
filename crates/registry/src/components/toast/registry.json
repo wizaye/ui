@@ -1,0 +1,20 @@
+{
+  "title": "Toast",
+  "description": "Confirm a completed task with a temporary notification.",
+  "previewHeight": 340,
+  "registryDependencies": [
+    "button",
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::toast::{Toast, toast};",
+    "toast(Toast::new(\"Changes saved\"), cx);"
+  ],
+  "api": {
+    ".action(label, handler)": "Offer a short follow-up action such as Undo.",
+    ".code(code)": "Show a code sample inside the notification.",
+    ".description(description)": "Explain the result beneath the title."
+  },
+  "composition": "Mount `Toaster::new()` once in the root view. Call `toast` from an event handler so a redraw does not create a duplicate notification."
+}

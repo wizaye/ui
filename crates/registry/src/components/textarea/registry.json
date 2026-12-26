@@ -1,0 +1,18 @@
+{
+  "title": "Textarea",
+  "description": "Edit multiple lines of text in a field that grows as the text wraps.",
+  "previewHeight": 190,
+  "registryDependencies": [
+    "input"
+  ],
+  "usage": [
+    "use crate::components::textarea::Textarea;",
+    "let notes = cx.new(|cx| Textarea::new(cx).placeholder(\"Notes\"));"
+  ],
+  "api": {
+    "Textarea::new(cx)": "Create the multiline TextInput once and retain its entity between renders.",
+    ".placeholder(hint)": "Offer a hint while the field is empty.",
+    ".text()": "Read the contents including line breaks."
+  },
+  "composition": "Create the entity once when the view starts. Keep it on the view and pass a clone to `.child()` so editing state survives a redraw."
+}

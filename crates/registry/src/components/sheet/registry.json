@@ -1,0 +1,18 @@
+{
+  "title": "Sheet",
+  "description": "Edit details in a side panel while keeping the parent view visible.",
+  "previewHeight": 500,
+  "registryDependencies": [
+    "dialog",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::sheet::Sheet;",
+    "Sheet::new(\"details\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".initial_focus(handle)": "Select the first field to receive focus.",
+    ".footer(footer)": "Keep save and cancel actions together.",
+    ".side(side)": "Choose which edge anchors the panel."
+  }
+}

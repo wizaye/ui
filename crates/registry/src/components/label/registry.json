@@ -1,0 +1,16 @@
+{
+  "title": "Label",
+  "description": "Give a nearby control a visible name.",
+  "previewHeight": 160,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::label::Label;",
+    "Label::new(\"Email address\")"
+  ],
+  "api": {
+    ".disabled(disabled)": "Match the muted appearance of an unavailable control.",
+    "Label::new(text)": "Pass the visible name of the control."
+  }
+}

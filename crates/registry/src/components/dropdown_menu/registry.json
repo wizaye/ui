@@ -1,0 +1,19 @@
+{
+  "title": "Dropdown Menu",
+  "description": "Collect secondary actions behind a single trigger.",
+  "previewHeight": 510,
+  "registryDependencies": [
+    "icons",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::dropdown_menu::DropdownMenu;",
+    "DropdownMenu::new(\"actions\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".trigger(trigger)": "Anchor the menu to a control.",
+    ".item(item)": "Append a MenuItem with its action.",
+    ".on_open_change(handler)": "Save the requested visibility after a click or dismissal."
+  }
+}

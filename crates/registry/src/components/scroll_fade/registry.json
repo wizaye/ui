@@ -1,0 +1,18 @@
+{
+  "title": "Scroll Fade",
+  "description": "Fade the edges of a scrollable region to hint at more content.",
+  "previewHeight": 310,
+  "registryDependencies": [
+    "scroll_area",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::scroll_fade::ScrollFade;",
+    "ScrollFade::new(\"messages\")"
+  ],
+  "api": {
+    ".fade_size(size)": "Adjust the depth of the gradient at the edge.",
+    ".background(background)": "Match the fade to the surface behind the content.",
+    ".track_scroll(handle)": "Connect the fade to the scroll handle."
+  }
+}

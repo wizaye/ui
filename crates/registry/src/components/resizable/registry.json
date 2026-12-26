@@ -1,0 +1,18 @@
+{
+  "title": "Resizable",
+  "description": "Let people drag a divider to allocate space between panes.",
+  "previewHeight": 340,
+  "registryDependencies": [
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::resizable::ResizablePanelGroup;",
+    "ResizablePanelGroup::new(\"panes\", gpui::Axis::Horizontal)\n    .panel(left).panel(right)"
+  ],
+  "api": {
+    ".min_size(min_size)": "Keep panes usable when space is tight.",
+    ".on_resize(handler)": "Save the new sizes to restore the layout later.",
+    ".panel(panel)": "Add panes in display order."
+  }
+}

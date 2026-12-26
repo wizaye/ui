@@ -1,0 +1,19 @@
+{
+  "title": "Alert Dialog",
+  "description": "Ask for confirmation before an action that cannot be undone.",
+  "previewHeight": 440,
+  "registryDependencies": [
+    "button",
+    "dialog",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::alert_dialog::AlertDialog;",
+    "AlertDialog::new(\"remove\", self.open, \"Delete project?\")\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".destructive(destructive)": "Style the confirmation as a destructive action.",
+    ".on_action(handler)": "Perform the operation only after confirmation.",
+    ".on_open_change(handler)": "Update the open flag on dismissal or activation."
+  }
+}

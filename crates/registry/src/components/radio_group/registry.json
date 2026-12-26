@@ -1,0 +1,25 @@
+{
+  "title": "Radio Group",
+  "description": "Choose one option from a set of mutually exclusive values.",
+  "previewHeight": 200,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::radio_group::RadioGroup;",
+    "RadioGroup::new(\"density\", self.density).option(\"Comfortable\").option(\"Compact\")\n    .on_change(cx.listener(|view, value: &usize, _, cx| {\n        view.density = Some(*value);\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".option_with_description(label, description)": "Explain the tradeoff below each choice.",
+    ".cards(cards)": "Give each option a bordered row.",
+    ".on_change(handler)": "Store the selected index in Some. Use None for an unanswered question."
+  },
+  "demos": [
+    {
+      "id": "cards",
+      "title": "Choice cards",
+      "description": "Select a delivery method. The label and description share a click target.",
+      "previewHeight": 240
+    }
+  ]
+}

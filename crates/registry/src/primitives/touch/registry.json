@@ -1,0 +1,8 @@
+{
+  "title": "Touch",
+  "description": "Share pointer and touch drag tracking across sliders, panels and carousels.",
+  "registryDependencies": [],
+  "usage": [
+    "use crate::primitives::touch::{DragPhase, DragState};"
+  ]
+}

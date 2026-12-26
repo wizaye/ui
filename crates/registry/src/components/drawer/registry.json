@@ -1,0 +1,19 @@
+{
+  "title": "Drawer",
+  "description": "Slide a panel in from an edge and drag it closed.",
+  "previewHeight": 570,
+  "registryDependencies": [
+    "dialog",
+    "theme",
+    "touch"
+  ],
+  "usage": [
+    "use crate::components::drawer::Drawer;",
+    "Drawer::new(\"delivery\", self.open)\n    .trigger(trigger)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    ".side(side)": "Choose the edge the drawer slides from.",
+    ".snap_points(points)": "Set intermediate stops for dragging.",
+    ".on_open_change(handler)": "Keep the parent in sync after a swipe."
+  }
+}
