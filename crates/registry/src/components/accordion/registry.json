@@ -15,7 +15,7 @@
     {
       "id": "single",
       "title": "Basic",
-      "description": "Select a heading to open it. Select it again to close it.",
+      "description": "Select a heading to toggle its panel. The slide takes 200 ms and respects the system’s reduced motion setting.",
       "previewHeight": 260
     },
     {
@@ -45,7 +45,7 @@
     {
       "id": "rtl",
       "title": "RTL",
-      "description": "Use `.rtl()` to align Arabic text to the right and move the chevron to the left.",
+      "description": "Use `.rtl()` to align Arabic text to the right and move the chevron to the left. Hover anywhere on the row to underline the title.",
       "previewHeight": 260
     },
     {

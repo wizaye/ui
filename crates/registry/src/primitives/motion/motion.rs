@@ -8,16 +8,17 @@ struct Transition {
     start: Duration,
 }
 
-// Invert the horizontal part of cubic-bezier(0.4, 0, 0.2, 1).
+// Invert the horizontal part of cubic-bezier(x1, 0, x2, 1).
 // Time is x, not the curve parameter.
-fn standard(t: f32) -> f32 {
+fn ease(t: f32, x1: f32, x2: f32) -> f32 {
     if t <= 0. || t >= 1. {
         return t.clamp(0., 1.);
     }
     let (mut lo, mut hi) = (0., 1.);
     for _ in 0..16 {
         let u = (lo + hi) * 0.5;
-        let x = u * (1.2 + u * (-1.8 + 1.6 * u));
+        let v = 1. - u;
+        let x = 3. * v * u * (v * x1 + u * x2) + u * u * u;
         if x < t {
             lo = u;
         } else {
@@ -28,6 +29,11 @@ fn standard(t: f32) -> f32 {
     u * u * (3. - 2. * u)
 }
 
+/// CSS ease-out for a normalized fraction of elapsed time.
+pub fn ease_out(t: f32) -> f32 {
+    ease(t, 0., 0.58)
+}
+
 impl Transition {
     fn sample(&self, now: Duration, duration: Duration) -> f32 {
         let elapsed = now.saturating_sub(self.start);
@@ -35,7 +41,7 @@ impl Transition {
             return self.to;
         }
         let t = elapsed.as_secs_f32() / duration.as_secs_f32();
-        self.from + (self.to - self.from) * standard(t)
+        self.from + (self.to - self.from) * ease(t, 0.4, 0.2)
     }
 
     fn advance(&mut self, target: f32, now: Duration, duration: Duration) -> f32 {
