@@ -1,0 +1,15 @@
+{
+  "title": "Direction",
+  "description": "Switch the reading order of a row between left to right and right to left.",
+  "registryDependencies": [],
+  "previewHeight": 180,
+  "usage": [
+    "use crate::components::direction::Direction;",
+    "Direction::Rtl.row().gap_2().child(first).child(second)"
+  ],
+  "composition": "Pass the same direction to nested rows. For a control with its own internal layout, use `.when(direction.is_rtl(), |control| control.rtl())`. See the [Arabic Checkbox example](/docs/components/checkbox#rtl).",
+  "api": {
+    ".row()": "Build a flex row in the chosen direction. The order of the underlying data stays the same.",
+    ".is_rtl()": "Check whether directional icons and controls need mirroring."
+  }
+}

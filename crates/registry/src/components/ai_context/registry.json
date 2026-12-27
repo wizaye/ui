@@ -1,0 +1,19 @@
+{
+  "title": "Context",
+  "description": "Inspect how much of a model’s context window a conversation uses.",
+  "previewHeight": 236,
+  "registryDependencies": [
+    "button",
+    "hover_card",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_context::ContextPattern;",
+    "let panel = cx.new(|_| ContextPattern::default());"
+  ],
+  "api": {
+    "ContextPattern::default()": "Create the Context view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_context.rs` to connect it to your application."
+}

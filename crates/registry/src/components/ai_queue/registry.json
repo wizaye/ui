@@ -1,0 +1,21 @@
+{
+  "title": "Queue",
+  "description": "Track requests that are waiting to run.",
+  "previewHeight": 405,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_queue::QueuePattern;",
+    "let panel = cx.new(|_| QueuePattern::default());"
+  ],
+  "api": {
+    "QueuePattern::default()": "Create the Queue view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_queue.rs` to connect it to your application."
+}

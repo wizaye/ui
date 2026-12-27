@@ -1,0 +1,17 @@
+{
+  "title": "Project Summary",
+  "section": "blocks",
+  "description": "Display completion and remaining work in a compact progress card.",
+  "registryDependencies": [
+    "theme"
+  ],
+  "previewHeight": 220,
+  "usage": [
+    "use crate::components::block_project_summary::ProjectSummary;",
+    "ProjectSummary::new(\"Product launch\", 2, 5)"
+  ],
+  "api": {
+    "ProjectSummary::new(title, done, total)": "Pass the completed count and total from the same list.",
+    ".colors(start, end)": "Set the progress bar colors with 24-bit RGB values."
+  }
+}

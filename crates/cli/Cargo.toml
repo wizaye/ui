@@ -8,6 +8,8 @@ license.workspace = true
 syn = { version = "2", features = ["full"] }
 toml_edit = "0.25"
 gpui-ui-registry = { path = "../registry", version = "0.1.0", features = ["starter"] }
+ratatui = "0.30"
+crossterm = "0.29"
 
 [dev-dependencies]
 tempfile = "3"

@@ -1,0 +1,18 @@
+{
+  "title": "Inline Citation",
+  "description": "Preview a referenced source without leaving the surrounding answer.",
+  "previewHeight": 441,
+  "registryDependencies": [
+    "hover_card",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_inline_citation::InlineCitationPattern;",
+    "let panel = cx.new(|_| InlineCitationPattern::default());"
+  ],
+  "api": {
+    "InlineCitationPattern::default()": "Create the Inline Citation view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_inline_citation.rs` to connect it to your application."
+}

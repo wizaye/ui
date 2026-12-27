@@ -1,0 +1,16 @@
+{
+  "title": "Bubble",
+  "description": "Group consecutive chat replies and attach reactions.",
+  "previewHeight": 330,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::bubble::Bubble;",
+    "Bubble::new(\"reply\").child(\"See you tomorrow.\")"
+  ],
+  "api": {
+    "align": "Choose the sender or recipient side.",
+    "reactions": "Add reactions below a message."
+  }
+}

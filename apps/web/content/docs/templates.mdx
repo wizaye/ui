@@ -1,0 +1,58 @@
+---
+title: App templates
+description: Start with one workspace or open projects in separate native windows.
+---
+
+Browse [all blocks](/blocks) or try the [interactive workspace](/docs/blocks/workspace) in your browser. Detached windows are available when you run the desktop app.
+
+After [installing the CLI](/docs/installation#install-the-cli), run `gpui-ui new` to pick a name and template. For a repeatable setup, use one of the commands below.
+
+<Tabs items={["Single window", "Multi-window"]}>
+<Tab value="Single window">
+
+```sh
+gpui-ui new studio --template single-window
+cd studio
+cargo run
+```
+
+Select a project in the sidebar, check off a task and switch to **Remaining**. The project cover and sidebar counts follow your edits.
+
+</Tab>
+<Tab value="Multi-window">
+
+```sh
+gpui-ui new studio --template multi-window
+cd studio
+cargo run
+```
+
+Click **Open window** to open the selected project alongside the dashboard. Checking off a task updates both windows. Each window keeps its own filter. Opening the same project again focuses its window.
+
+</Tab>
+</Tabs>
+
+## Customize the workspace
+
+Both templates use the [Project Summary](/docs/blocks/project_summary) and [Task List](/docs/blocks/task_list) blocks. The sample data lives in memory and resets on restart.
+
+| File | What to edit |
+| --- | --- |
+| `src/view.rs` | Initial projects and data source |
+| `src/main.rs` | Initial window size, title and app lifecycle |
+| `src/windows.rs` | Detached windows in the multi-window template |
+| `src/components/` | Sidebar, filters, colors and the other controls |
+
+## Terminal app
+
+```sh
+gpui-ui new signal --template tui
+cd signal
+cargo run
+```
+
+The Ratatui starter runs in your terminal. Move with the arrow keys or J and K, press Space to toggle a task, and quit with Q or Esc. This starter uses Rust, Ratatui and Crossterm without the desktop graphics dependencies.
+
+## Smaller starters
+
+Use `gpui-ui new studio` for a minimal window or `gpui-ui new studio --template counter` for an interactive [Button](/docs/components/button) example.

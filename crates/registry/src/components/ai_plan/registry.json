@@ -1,0 +1,21 @@
+{
+  "title": "Plan",
+  "description": "Review the steps in a proposed plan and track their progress.",
+  "previewHeight": 432,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_plan::PlanPattern;",
+    "let panel = cx.new(|_| PlanPattern::default());"
+  ],
+  "api": {
+    "PlanPattern::default()": "Create the Plan view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_plan.rs` to connect it to your application."
+}

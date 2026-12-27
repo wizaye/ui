@@ -1,3 +1,3 @@
 {
-  "pages": ["---Getting Started---", "index", "installation", "theming", "components", "primitives"]
+  "pages": ["---Getting Started---", "index", "installation", "theming", "templates", "components", "blocks", "ai", "primitives"]
 }

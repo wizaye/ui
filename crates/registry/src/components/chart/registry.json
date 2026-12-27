@@ -1,0 +1,17 @@
+{
+  "title": "Chart",
+  "description": "Compare multiple series using bars, lines or filled areas.",
+  "previewHeight": 420,
+  "registryDependencies": [
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::chart::{Chart, ChartKind, ChartSeries};",
+    "Chart::new(\"visits\", ChartKind::Line).categories([\"Mon\", \"Tue\", \"Wed\"]).series(ChartSeries::new(\"Visits\", [24., 41., 36.]))"
+  ],
+  "api": {
+    "categories": "Supply one label for each value in a series.",
+    "series": "Add a labeled sequence of values in category order."
+  }
+}

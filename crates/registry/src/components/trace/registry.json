@@ -1,0 +1,20 @@
+{
+  "title": "Trace",
+  "description": "Show steps of a running task and expand individual steps for details.",
+  "previewHeight": 370,
+  "registryDependencies": [
+    "collapsible",
+    "icons",
+    "shimmer",
+    "theme",
+    "typography"
+  ],
+  "usage": [
+    "use crate::components::trace::{Trace, TraceLine};",
+    "Trace::new().child(TraceLine::new(\"build\", \"Compiling\"))"
+  ],
+  "api": {
+    "TraceLine::status": "Indicate whether a step is waiting, running or complete.",
+    "TraceLine::description": "Explain the outcome below the step title."
+  }
+}

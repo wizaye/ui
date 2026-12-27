@@ -1,0 +1,211 @@
+use std::time::Duration;
+
+use gpui::{Context, Task, Window, div, prelude::*, px, relative};
+
+use crate::components::bubble::{Bubble, BubbleAlign, BubbleVariant};
+use crate::components::code_block::{CodeBlock, CodeBlockSize};
+use crate::components::message::{Message, MessageAlign};
+use crate::components::trace::{Trace, TraceCollapsible, TraceLine, TraceStatus};
+use crate::primitives::icons::TERMINAL;
+use crate::primitives::theme::ActiveTheme;
+
+/// The mock transport sends one answer word every 20ms; each command takes 900ms.
+const CHUNK: Duration = Duration::from_millis(20);
+const RUN: Duration = Duration::from_millis(900);
+
+const QUESTION: &str = "Which package managers are installed?";
+const ANSWER: &str = "Node 24 and npm 11 are installed. pnpm is not.";
+
+/// Each command and what it printed; `Err` is the error the tool returned.
+const COMMANDS: [(&str, Result<&str, &str>); 3] = [
+    ("node --version", Ok("v24.18.0")),
+    ("npm --version", Ok("11.6.2")),
+    ("pnpm --version", Err("command not found: pnpm")),
+];
+
+#[derive(Clone, Copy)]
+struct Call {
+    finished: bool,
+    /// Set once the reader toggles the row; until then it stays closed.
+    open: Option<bool>,
+}
+
+pub struct ToolPattern {
+    calls: Vec<Call>,
+    /// Words of the answer shown so far.
+    words: usize,
+    busy: bool,
+    stream: Option<Task<()>>,
+}
+
+impl Default for ToolPattern {
+    /// and only here: rows that finish during a replay stay closed.
+    fn default() -> Self {
+        let calls = COMMANDS
+            .iter()
+            .map(|(_, result)| Call {
+                finished: true,
+                open: result.is_err().then_some(true),
+            })
+            .collect();
+        Self {
+            calls,
+            words: ANSWER.split_inclusive(' ').count(),
+            busy: false,
+            stream: None,
+        }
+    }
+}
+
+impl ToolPattern {
+    fn replay(&mut self, cx: &mut Context<Self>) {
+        self.calls.clear();
+        self.words = 0;
+        self.busy = true;
+        self.stream = Some(cx.spawn(async move |this, cx| {
+            for ix in 0..COMMANDS.len() {
+                let started = this.update(cx, |this, cx| {
+                    this.calls.push(Call {
+                        finished: false,
+                        open: None,
+                    });
+                    cx.notify();
+                });
+                if started.is_err() {
+                    return;
+                }
+                cx.background_executor().timer(RUN).await;
+                let _ = this.update(cx, |this, cx| {
+                    this.calls[ix].finished = true;
+                    cx.notify();
+                });
+            }
+            for _ in 0..ANSWER.split_inclusive(' ').count() {
+                cx.background_executor().timer(CHUNK).await;
+                if this
+                    .update(cx, |this, cx| {
+                        this.words += 1;
+                        cx.notify();
+                    })
+                    .is_err()
+                {
+                    return;
+                }
+            }
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+}
+
+impl Render for ToolPattern {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Plays on load; the preview's corner button reloads it to play again.
+        if self.stream.is_none() {
+            self.replay(cx);
+        }
+        let theme = cx.theme();
+        let fg = theme.foreground;
+
+        let rows = self.calls.iter().enumerate().map(|(ix, call)| {
+            let (command, result) = COMMANDS[ix];
+            if !call.finished {
+                // A running call has nothing to show yet, so it is a plain line with no chevron.
+                return TraceLine::new(("call", ix), format!("Running {command}"))
+                    .icon(TERMINAL)
+                    .status(TraceStatus::Running)
+                    .into_any_element();
+            }
+            let (title, status, output) = match result {
+                Ok(stdout) => (format!("Ran {command}"), TraceStatus::Done, stdout),
+                Err(error) => (
+                    format!("Failed to run {command}"),
+                    TraceStatus::Error,
+                    error,
+                ),
+            };
+            let line = TraceLine::new(("call", ix), title)
+                .icon(TERMINAL)
+                .status(status);
+            TraceCollapsible::new(("row", ix), call.open.unwrap_or(false), line)
+                .on_open_change(cx.listener(move |this, open: &bool, _, cx| {
+                    if let Some(call) = this.calls.get_mut(ix) {
+                        call.open = Some(*open);
+                    }
+                    cx.notify();
+                }))
+                .child(
+                    div().max_h(px(256.0)).overflow_hidden().child(
+                        CodeBlock::new(("output", ix), output)
+                            .size(CodeBlockSize::Sm)
+                            .wrap(true)
+                            .copy_button(false),
+                    ),
+                )
+                .into_any_element()
+        });
+        let answer: String = ANSWER.split_inclusive(' ').take(self.words).collect();
+
+        div()
+            .w(px(384.0))
+            .min_h(px(288.0))
+            .flex()
+            .flex_col()
+            .gap_4()
+            .py_6()
+            .text_sm()
+            .child(
+                Message::new().align(MessageAlign::End).child(
+                    Bubble::new("question")
+                        .align(BubbleAlign::End)
+                        .variant(BubbleVariant::Muted)
+                        .child(QUESTION),
+                ),
+            )
+            .when(!self.calls.is_empty(), |this| {
+                this.child(
+                    Message::new().child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap_4()
+                            .w_full()
+                            .child(Trace::new().children(rows))
+                            .when(!answer.is_empty(), |this| {
+                                this.child(
+                                    div()
+                                        .line_height(relative(1.4286))
+                                        .text_color(fg)
+                                        .child(answer),
+                                )
+                            }),
+                    ),
+                )
+            })
+    }
+}
+
+// MIT License
+//
+// Copyright (c) 2026 hyuskui
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.

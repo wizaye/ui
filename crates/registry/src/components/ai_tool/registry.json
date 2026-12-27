@@ -1,0 +1,22 @@
+{
+  "title": "Tool",
+  "description": "Inspect the inputs and outputs of an individual tool call.",
+  "previewHeight": 452,
+  "registryDependencies": [
+    "bubble",
+    "code_block",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_tool::ToolPattern;",
+    "let panel = cx.new(|_| ToolPattern::default());"
+  ],
+  "api": {
+    "ToolPattern::default()": "Create the Tool view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_tool.rs` to connect it to your application."
+}

@@ -1,4 +1,4 @@
-use crate::Result;
+use crate::{Result, terminal};
 use gpui_ui_registry::{ITEMS, Item};
 use std::{collections::HashSet, fs, io::Write, path::Path};
 use toml_edit::{DocumentMut, Table, value};
@@ -59,6 +59,14 @@ fn declarations(path: &Path, names: &[&str]) -> Result<String> {
 }
 
 pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
+    terminal::header();
+    install(root, requested, true)
+}
+
+pub fn install(root: &Path, requested: &[&str], verbose: bool) -> Result<()> {
+    let progress =
+        verbose.then(|| terminal::Progress::start("Resolving components and dependencies"));
+    let mut reused = Vec::new();
     let requested: Vec<_> = requested
         .iter()
         .map(|name| name.replace('-', "_"))
@@ -105,7 +113,7 @@ pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
                 if requested.iter().any(|n| n == item.name) || !path.is_file() {
                     return Err(format!("{} already exists", path.display()).into());
                 }
-                println!("Reusing {}", path.display());
+                reused.push(path);
             } else {
                 sources.push((path, item.source));
             }
@@ -132,10 +140,18 @@ pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
     let extra = declarations(&entry, &groups)?;
     modules.push((entry, extra));
 
+    drop(progress);
+    if verbose {
+        for path in reused {
+            terminal::success(format_args!("Reusing {}", path.display()));
+        }
+    }
     for (path, source) in sources {
         fs::create_dir_all(path.parent().unwrap())?;
         fs::File::create_new(&path)?.write_all(source.as_bytes())?;
-        println!("Added {}", path.display());
+        if verbose {
+            terminal::success(format_args!("Added {}", path.display()));
+        }
     }
     for (path, extra) in modules {
         if !extra.is_empty() {
@@ -144,12 +160,16 @@ pub fn add(root: &Path, requested: &[&str]) -> Result<()> {
                 .create(true)
                 .open(&path)?
                 .write_all(extra.as_bytes())?;
-            println!("Updated {}", path.display());
+            if verbose {
+                terminal::success(format_args!("Updated {}", path.display()));
+            }
         }
     }
     if changed {
         fs::write(manifest, cargo.to_string())?;
-        println!("Updated Cargo.toml dependencies");
+        if verbose {
+            terminal::success("Updated Cargo.toml dependencies");
+        }
     }
     Ok(())
 }

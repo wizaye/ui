@@ -1,0 +1,20 @@
+{
+  "title": "Message Scroller",
+  "description": "Follow new replies while letting readers scroll back through earlier messages.",
+  "previewHeight": 540,
+  "registryDependencies": [
+    "button",
+    "icons",
+    "popover",
+    "scroll_area",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::message_scroller::MessageScroller;",
+    "MessageScroller::new(\"thread\").child(\"Welcome\")"
+  ],
+  "api": {
+    "auto_scroll": "Follow incoming content at the bottom of the thread.",
+    "jump_label": "Name the control that returns to the latest message."
+  }
+}

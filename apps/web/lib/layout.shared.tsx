@@ -5,6 +5,7 @@ export function baseOptions(): BaseLayoutProps {
   return {
     links: [
       { text: 'Docs', url: '/docs', active: 'nested-url' },
+      { text: 'Blocks', url: '/blocks' },
       { text: 'Changelog', url: '/changelog' },
     ],
     nav: {

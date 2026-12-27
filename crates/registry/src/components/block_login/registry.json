@@ -1,0 +1,21 @@
+{
+  "title": "Login",
+  "section": "blocks",
+  "description": "A sign-in form with a split layout on wide screens.",
+  "registryDependencies": [
+    "button",
+    "field",
+    "icons",
+    "input",
+    "theme"
+  ],
+  "previewHeight": 560,
+  "usage": [
+    "use crate::components::block_login::AuthForm;",
+    "let panel = cx.new(|_| AuthForm::default());"
+  ],
+  "composition": "Render the panel with `.child(panel.clone())`. Use sample values only. This local preview does not sign in or create an account.",
+  "api": {
+    "AuthForm::default()": "A sign-in form with a split layout on wide screens."
+  }
+}

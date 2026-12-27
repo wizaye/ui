@@ -1,0 +1,26 @@
+{
+  "title": "Chat",
+  "description": "Compose a prompt and follow a simulated streaming reply in a scrollable conversation.",
+  "previewHeight": 832,
+  "registryDependencies": [
+    "bubble",
+    "dropdown_menu",
+    "icons",
+    "input",
+    "message",
+    "message_scroller",
+    "popover",
+    "textarea",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_chat::ChatPattern;",
+    "let panel = cx.new(|_| ChatPattern::default());"
+  ],
+  "api": {
+    "ChatPattern::default()": "Create the Chat view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_chat.rs` to connect it to your application."
+}

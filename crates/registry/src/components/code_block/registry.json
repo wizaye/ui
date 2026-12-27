@@ -1,0 +1,17 @@
+{
+  "title": "Code Block",
+  "description": "Display source with syntax highlighting, line numbers and a copy action.",
+  "previewHeight": 390,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::code_block::CodeBlock;",
+    "CodeBlock::new(\"example\", \"fn main() {}\").filename(\"main.rs\").line_numbers(true)"
+  ],
+  "api": {
+    "wrap": "Wrap long lines in a narrow panel.",
+    "copy_button": "Show or hide the clipboard action."
+  }
+}

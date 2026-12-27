@@ -1,0 +1,22 @@
+{
+  "title": "Subagent",
+  "description": "Follow delegated work inside a conversation.",
+  "previewHeight": 512,
+  "registryDependencies": [
+    "bubble",
+    "code_block",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_subagent::SubagentPattern;",
+    "let panel = cx.new(|_| SubagentPattern::default());"
+  ],
+  "api": {
+    "SubagentPattern::default()": "Create the Subagent view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_subagent.rs` to connect it to your application."
+}

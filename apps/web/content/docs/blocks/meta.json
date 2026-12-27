@@ -1,0 +1,4 @@
+{
+  "title": "Blocks",
+  "pages": ["workspace", "sidebar", "login", "signup", "project_summary", "task_list"]
+}

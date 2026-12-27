@@ -22,8 +22,11 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
       if (!/^[a-z][a-z0-9_]*$/.test(name) || name === 'index' || items.has(name))
         throw new Error(`Invalid or duplicate registry name: ${name}`);
       const folder = join(dir, name);
-      const { title, description, registryDependencies, dependencies = {}, usage = [], composition, api = {}, demos = [], previewHeight } = JSON.parse(read(join(folder, 'registry.json')));
-      if (!text(title) || !text(description) || !Array.isArray(registryDependencies)
+      const { title, description, section, registryDependencies, dependencies = {}, usage = [], composition, api = {}, demos = [], previewHeight } = JSON.parse(read(join(folder, 'registry.json')));
+      const expectedSection = group !== 'components' ? undefined
+        : name.startsWith('ai_') ? 'ai' : name.startsWith('block_') ? 'blocks' : undefined;
+      if (section !== expectedSection || (section && !/^[a-z]/.test(name.slice(name.indexOf('_') + 1)))
+          || !text(title) || !text(description) || !Array.isArray(registryDependencies)
           || !dependencies || typeof dependencies !== 'object' || Array.isArray(dependencies)
           || !Object.entries(dependencies).every(([key, version]) =>
             /^[a-z][a-z0-9_-]*$/.test(key) && key !== 'gpui' && text(version) && /^\d+(?:\.\d+){0,2}$/.test(version))
@@ -49,7 +52,7 @@ export function loadRegistry(base = join(root, 'crates/registry/src')) {
         return { ...demo, source };
       });
       items.set(name, {
-        name, type: group.slice(0, -1), title, description, dependencies: { gpui: '0.3', ...dependencies },
+        name, section, type: group.slice(0, -1), title, description, dependencies: { gpui: '0.3', ...dependencies },
         registryDependencies, usage, composition, api, example, guide, previewHeight, demos: examples,
         file: { path: `src/${group}/${name}.rs`, content },
       });
@@ -140,6 +143,8 @@ description: ${JSON.stringify(description)}
 ---`];
   const height = entry => entry.previewHeight ? ` height={${entry.previewHeight}}` : '';
   function preview(id, entry, source) {
+    if (item.section === 'blocks' && entry === item)
+      return `<BlockViewer name="${id}" version="${version}"${height(entry)} />`;
     const snippet = code('rust', source);
     return [
       '<div className="demo-block">',
@@ -188,16 +193,21 @@ export function publish(items, dest = web) {
   const preview = join(dest, 'public/previews/index.html');
   const version = existsSync(preview) ? createHash('sha256').update(read(preview)).digest('hex').slice(0, 12) : 'local';
   const json = (value) => JSON.stringify(value, null, 2) + '\n';
-  const index = items.map(({ name, type, title, description }) => ({ name, type, title, description, url: '/r/' + name + '.json' }));
+  const index = items.map(({ name, section, type, title, description, previewHeight }) => ({
+    name, section, type, title, description, url: '/r/' + name + '.json',
+    ...(section === 'blocks' ? { previewHeight, version } : {}),
+  }));
   const outputs = new Map([['public/r/index.json', json(index)]]);
   for (const item of items) {
     const { guide, ...registryItem } = item;
     outputs.set(`public/r/${item.name}.json`, json({ generatedBy: 'gpui-ui', ...registryItem }));
-    const route = guide ? 'theming' : `${item.type}s/${item.name}`;
+    const route = item.section
+      ? `${item.section}/${item.name.slice(item.name.indexOf('_') + 1)}`
+      : guide ? 'theming' : `${item.type}s/${item.name}`;
     outputs.set(`content/docs/${route}.mdx`, page(item, version));
   }
   // Only prune outputs from the generator, never hand-written guides or assets.
-  for (const [folder, suffix] of [['public/r', '.json'], ['public/r/source', '.json'], ['content/docs', '.mdx'], ...groups.map(g => ['content/docs/' + g, '.mdx'])]) {
+  for (const [folder, suffix] of [['public/r', '.json'], ['public/r/source', '.json'], ['content/docs', '.mdx'], ...[...groups, 'ai', 'blocks'].map(g => ['content/docs/' + g, '.mdx'])]) {
     mkdirSync(join(dest, folder), { recursive: true });
     for (const file of readdirSync(join(dest, folder))) {
       const path = folder + '/' + file;

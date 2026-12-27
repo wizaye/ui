@@ -99,6 +99,12 @@ The script uses an existing Trunk executable or downloads [Trunk 0.22.3](https:/
 
 ## Install components
 
+Run `gpui-ui new` for the interactive template picker, or use `gpui-ui new studio --template multi-window` and run `cargo run` inside `studio`. The [app templates](apps/web/content/docs/templates.mdx) include single-window and multi-window dashboards with local sample data. Browse the [block gallery](http://localhost:3000/blocks) during local development. Install blocks independently with `gpui-ui add block_login block_sidebar`.
+
+From this repository, run `cargo run -p gpui-ui -- new` to try the interactive picker. Choose **tui** for a standalone Ratatui task board, or run `gpui-ui new console --template tui`. Inside the new project, run `cargo run`, move with the arrow keys, toggle tasks with Space and exit with Q. Set `NO_COLOR=1` for plain prompts.
+
+Use `gpui-ui list` to browse controls and [AI components](apps/web/content/docs/ai/index.mdx) separately. For example, `gpui-ui add ai_chat` installs a conversation view with simulated replies. Use `gpui-ui add message` for the base layout or `gpui-ui add ai_message` for the interactive reply example.
+
 From this checkout, install the CLI once. Reinstall after registry updates because the CLI bundles the source at build time.
 
 ```sh

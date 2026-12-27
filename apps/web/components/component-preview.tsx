@@ -91,13 +91,12 @@ function Preview({ name, version, compact, height }: Props) {
     };
   }, [active, resolvedTheme, setTheme]);
 
-  const base = process.env.NODE_ENV === 'production' ? '/previews/' : '/previews/index.html';
   return (
     <div ref={container} style={{ height }} className={`not-prose relative flex items-center justify-center overflow-hidden bg-fd-background text-sm ${compact ? 'h-32' : 'h-48'}`}>
       {active && (
         <iframe
           ref={frame}
-          src={`${base}?component=${encodeURIComponent(name)}&v=${version}`}
+          src={previewUrl(name, version)}
           title={`${name.replace(/[\/_]/g, ' ')} preview`}
           className={`absolute inset-0 size-full ${status === 'ready' ? '' : 'pointer-events-none opacity-0'}`}
           tabIndex={status === 'ready' ? 0 : -1}
@@ -120,4 +119,9 @@ function Preview({ name, version, compact, height }: Props) {
       )}
     </div>
   );
+}
+
+export function previewUrl(name: string, version: string) {
+  const base = process.env.NODE_ENV === 'production' ? '/previews/' : '/previews/index.html';
+  return `${base}?component=${encodeURIComponent(name)}&v=${version}`;
 }

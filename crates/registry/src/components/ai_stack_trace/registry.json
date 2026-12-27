@@ -1,0 +1,21 @@
+{
+  "title": "Stack Trace",
+  "description": "Expand a runtime error to inspect its stack frames.",
+  "previewHeight": 497,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_stack_trace::StackTracePattern;",
+    "let panel = cx.new(|_| StackTracePattern::default());"
+  ],
+  "api": {
+    "StackTracePattern::default()": "Create the Stack Trace view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_stack_trace.rs` to connect it to your application."
+}

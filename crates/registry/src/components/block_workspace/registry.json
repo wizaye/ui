@@ -1,0 +1,13 @@
+{
+  "title": "Workspace",
+  "section": "blocks",
+  "description": "Explore the desktop starter. Switch projects, complete tasks and filter the list.",
+  "registryDependencies": ["block_project_summary", "block_task_list", "button", "icons", "theme"],
+  "previewHeight": 640,
+  "usage": ["use crate::components::block_workspace::{Workspace, sample_projects};", "let projects = cx.new(|_| sample_projects());\nlet workspace = cx.new(|cx| Workspace::new(projects, 0, true, None, cx));"],
+  "composition": "The [app templates](/docs/templates) use this same view. Give each window the same projects entity to share edits. Below 680 pixels, click the current project name to cycle through projects.",
+  "api": {
+    "Workspace::new(projects, index, sidebar, open_project, cx)": "Set the initial project and sidebar visibility. Supply an open handler for native windows.",
+    "sample_projects()": "Start with three editable project checklists in memory."
+  }
+}

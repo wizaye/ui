@@ -1,0 +1,17 @@
+{
+  "title": "Signup",
+  "section": "blocks",
+  "description": "Account registration with local field validation.",
+  "registryDependencies": [
+    "block_login"
+  ],
+  "previewHeight": 560,
+  "usage": [
+    "use crate::components::block_signup::signup;",
+    "let panel = cx.new(|_| signup());"
+  ],
+  "composition": "Render the panel with `.child(panel.clone())`. Use sample values only. This local preview does not sign in or create an account.",
+  "api": {
+    "signup()": "Account registration with local field validation."
+  }
+}

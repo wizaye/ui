@@ -1,0 +1,18 @@
+---
+title: AI Components
+description: Build chat and agent interfaces with local GPUI views.
+---
+
+Start with [Chat](/docs/ai/chat) for a complete thread, or combine a [Prompt Input](/docs/ai/prompt_input) with a [Message](/docs/ai/message) in your own layout.
+
+```sh
+gpui-ui add ai_chat
+```
+
+The CLI installs the view and its dependencies. The `ai_` prefix keeps these examples separate from base controls such as [Message](/docs/components/message).
+
+## Connect your application
+
+The previews use local sample data. They require no API key and send no prompts to a model. Keep the view entity alive between renders. Replace its sample events with updates from your application, then call `cx.notify()` as the response arrives.
+
+Use [Confirmation](/docs/ai/confirmation) to review a proposed action, [Tool](/docs/ai/tool) to show its result and [Sources](/docs/ai/sources) to link supporting material. The [Terminal](/docs/ai/terminal) displays sample output and does not run commands.

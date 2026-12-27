@@ -1,0 +1,18 @@
+{
+  "title": "Questionnaire",
+  "description": "Collect answers across a sequence of questions with optional and required steps.",
+  "previewHeight": 560,
+  "registryDependencies": [
+    "button",
+    "input",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::questionnaire::Questionnaire;",
+    "Questionnaire::new(\"survey\", questions, &self.state)\n    .on_change(cx.listener(|view, state, _, cx| {\n        view.state = state.clone();\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    "animated": "Transition between question panels.",
+    "progress": "Choose the progress indicator shown above the questions."
+  }
+}

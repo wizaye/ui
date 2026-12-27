@@ -1,3 +1,4 @@
+import { BlockViewer } from './block-viewer';
 import { ExpandableCode } from './expandable-code';
 import { ComponentPreview } from './component-preview';
 import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
@@ -8,6 +9,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ComponentPreview,
+    BlockViewer,
     ExpandableCode,
     Tab,
     Tabs,

@@ -1,0 +1,16 @@
+{
+  "title": "Message",
+  "description": "Arrange a sender, avatar, reply and timestamp in one row.",
+  "previewHeight": 420,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::message::Message;",
+    "Message::new().header(\"Alex\").child(\"Ready for review.\")"
+  ],
+  "api": {
+    "align": "Choose which edge the message uses.",
+    "footer": "Place a timestamp or delivery status below the body."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Sidebar",
+  "description": "Group navigation links in a panel that collapses to icons.",
+  "previewHeight": 650,
+  "registryDependencies": [
+    "icons",
+    "popover",
+    "scroll_area",
+    "theme",
+    "tooltip",
+    "typography"
+  ],
+  "usage": [
+    "use crate::components::sidebar::Sidebar;",
+    "Sidebar::new(\"navigation\", self.collapsed).header_child(\"Workspace\")"
+  ],
+  "api": {
+    "group": "Add a section of related destinations.",
+    "side": "Place the panel along the left or right edge."
+  }
+}

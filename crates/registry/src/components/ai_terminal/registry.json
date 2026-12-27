@@ -1,0 +1,21 @@
+{
+  "title": "Terminal",
+  "description": "Present command output in a terminal-style panel.",
+  "previewHeight": 592,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_terminal::TerminalPattern;",
+    "let panel = cx.new(|_| TerminalPattern::default());"
+  ],
+  "api": {
+    "TerminalPattern::default()": "Create the Terminal view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_terminal.rs` to connect it to your application."
+}

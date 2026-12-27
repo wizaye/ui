@@ -13,7 +13,12 @@ mod starter {
 
     // Keep the offline starter compatible with the same component sources.
     pub const MANIFEST: &str = include_str!("../templates/Cargo.toml.in");
+    pub const TUI_MANIFEST: &str = include_str!("../templates/tui.toml.in");
+    pub const TUI: &str = include_str!("../templates/tui.rs");
     pub const MAIN: &str = include_str!("../templates/main.rs");
+    pub const DESKTOP: &str = include_str!("../templates/desktop.rs");
+    pub const WORKSPACE: &str = include_str!("../templates/workspace.rs");
+    pub const WINDOWS: &str = include_str!("../templates/windows.rs");
     pub const MINIMAL: &str = include_str!("../templates/minimal.rs");
     pub const COUNTER: &str = include_str!("../templates/counter.rs");
 }

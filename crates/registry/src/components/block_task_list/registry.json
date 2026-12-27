@@ -1,0 +1,18 @@
+{
+  "title": "Task List",
+  "section": "blocks",
+  "description": "Group tasks by project and toggle completion from a shared checklist.",
+  "registryDependencies": [
+    "checkbox",
+    "theme"
+  ],
+  "previewHeight": 250,
+  "usage": [
+    "use crate::components::block_task_list::{Task, TaskList};",
+    "let view = cx.entity().downgrade();\nTaskList::new(\"tasks\",&self.tasks).on_change(move |index,done,_,cx| {\n    let _ = view.update(cx, |view,cx| {\n        view.tasks[index].done = done;\n        cx.notify();\n    });\n})"
+  ],
+  "api": {
+    ".remaining_only(enabled)": "Hide completed tasks while keeping the original row indices.",
+    ".on_change(handler)": "Update the task at the given index with the new completion value."
+  }
+}

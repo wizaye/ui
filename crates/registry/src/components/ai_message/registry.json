@@ -1,0 +1,21 @@
+{
+  "title": "Message",
+  "description": "Switch between reply versions and access actions on an assistant message.",
+  "previewHeight": 494,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "tooltip"
+  ],
+  "usage": [
+    "use crate::components::ai_message::MessagePattern;",
+    "let panel = cx.new(|_| MessagePattern::default());"
+  ],
+  "api": {
+    "MessagePattern::default()": "Create the Message view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_message.rs` to connect it to your application."
+}

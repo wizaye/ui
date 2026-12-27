@@ -1,0 +1,21 @@
+{
+  "title": "Checkpoint",
+  "description": "Return to an earlier point in a conversation using a saved checkpoint.",
+  "previewHeight": 368,
+  "registryDependencies": [
+    "bubble",
+    "button",
+    "marker",
+    "message",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_checkpoint::CheckpointPattern;",
+    "let panel = cx.new(|_| CheckpointPattern::default());"
+  ],
+  "api": {
+    "CheckpointPattern::default()": "Create the Checkpoint view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_checkpoint.rs` to connect it to your application."
+}

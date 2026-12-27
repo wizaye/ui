@@ -1,0 +1,23 @@
+{
+  "title": "Suggestion",
+  "description": "Start a conversation with a suggested prompt.",
+  "previewHeight": 276,
+  "registryDependencies": [
+    "bubble",
+    "button",
+    "icons",
+    "input",
+    "message",
+    "textarea",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_suggestion::SuggestionPattern;",
+    "let panel = cx.new(|_| SuggestionPattern::default());"
+  ],
+  "api": {
+    "SuggestionPattern::default()": "Create the Suggestion view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_suggestion.rs` to connect it to your application."
+}

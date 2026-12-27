@@ -1,0 +1,23 @@
+{
+  "title": "Confirmation",
+  "description": "Ask the user to approve or decline a proposed action.",
+  "previewHeight": 412,
+  "registryDependencies": [
+    "bubble",
+    "button",
+    "icons",
+    "item",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_confirmation::ConfirmationPattern;",
+    "let panel = cx.new(|_| ConfirmationPattern::default());"
+  ],
+  "api": {
+    "ConfirmationPattern::default()": "Create the Confirmation view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_confirmation.rs` to connect it to your application."
+}

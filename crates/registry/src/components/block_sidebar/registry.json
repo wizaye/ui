@@ -1,0 +1,19 @@
+{
+  "title": "Mail Sidebar",
+  "section": "blocks",
+  "description": "A collapsible mail sidebar with three working folders.",
+  "registryDependencies": [
+    "icons",
+    "sidebar",
+    "theme"
+  ],
+  "previewHeight": 450,
+  "usage": [
+    "use crate::components::block_sidebar::Mailbox;",
+    "let panel = cx.new(|_| Mailbox::default());"
+  ],
+  "composition": "Render the panel with `.child(panel.clone())`. On narrow screens the sidebar switches to icon navigation.",
+  "api": {
+    "Mailbox::default()": "A collapsible mail sidebar with three working folders."
+  }
+}

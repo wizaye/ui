@@ -1,0 +1,17 @@
+{
+  "title": "Marker",
+  "description": "Mark a change of day or a status update between messages.",
+  "previewHeight": 260,
+  "registryDependencies": [
+    "shimmer",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::marker::Marker;",
+    "Marker::new(\"status\").label(\"Generating\").shimmer(true)"
+  ],
+  "api": {
+    "label": "Provide the status text.",
+    "shimmer": "Animate the label while work is in progress."
+  }
+}

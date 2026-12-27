@@ -1,0 +1,21 @@
+{
+  "title": "Date Picker",
+  "description": "Open a calendar from a compact field to pick a day or a range.",
+  "previewHeight": 650,
+  "registryDependencies": [
+    "calendar",
+    "icons",
+    "popover",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::date_picker::DatePicker;",
+    "DatePicker::new(\"start\", self.open, self.date, self.month)\n    .on_open_change(cx.listener(|view, open, _, cx| {\n        view.open = *open;\n        cx.notify();\n    }))\n    .on_select(cx.listener(|view, day, _, cx| {\n        view.date = Some(*day);\n        cx.notify();\n    }))\n    .on_month_change(cx.listener(|view, month, _, cx| {\n        view.month = *month;\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    "on_select": "Store the chosen date in the parent view.",
+    "on_month_change": "Save the visible month when the user navigates.",
+    "on_open_change": "Update the open flag when the panel opens or closes."
+  },
+  "composition": "Use `chrono::NaiveDate` for the visible month and `Option<chrono::NaiveDate>` for the selection. The picker shares its date grid with [Calendar](/docs/components/calendar)."
+}

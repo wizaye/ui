@@ -212,3 +212,13 @@ when relevant. Remove private paths and credentials from logs.
   export PATH="$(brew --prefix rustup)/bin:$HOME/.cargo/bin:$PATH"
   cargo check --workspace --locked
   ```
+
+## AI components
+
+Use `crates/registry/src/components/ai_<name>/` and set `"section": "ai"` in the component’s `registry.json`. Add the short name to [AI navigation](apps/web/content/docs/ai/meta.json). For example, `ai_chat` installs with `gpui-ui add ai_chat` and publishes at `/docs/ai/chat`. Keep the preview usable without credentials or a live model. The generator owns the individual guides. Edit the [section introduction](apps/web/content/docs/ai/index.mdx) directly.
+
+## Blocks and starters
+
+Give a reusable block a `block_` prefix, set `"section": "blocks"` in its registry metadata and add its short name to [Blocks navigation](apps/web/content/docs/blocks/meta.json). The desktop templates and the live workspace preview share [one implementation](crates/registry/src/components/block_workspace/block_workspace.rs).
+
+Run `cargo run -p gpui-ui -- new` to test the interactive picker. In a multi-window project, open a project twice, toggle a task in each window and close and reopen the detached window. Verify the counts stay in sync and the filters stay independent.

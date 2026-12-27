@@ -1,0 +1,21 @@
+{
+  "title": "Test Results",
+  "description": "Review passing and failing tests and expand failure details.",
+  "previewHeight": 575,
+  "registryDependencies": [
+    "bubble",
+    "icons",
+    "message",
+    "theme",
+    "trace"
+  ],
+  "usage": [
+    "use crate::components::ai_test_results::TestResultsPattern;",
+    "let panel = cx.new(|_| TestResultsPattern::default());"
+  ],
+  "api": {
+    "TestResultsPattern::default()": "Create the Test Results view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_test_results.rs` to connect it to your application."
+}

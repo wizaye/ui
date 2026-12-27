@@ -1,0 +1,23 @@
+{
+  "title": "Prompt Input",
+  "description": "Compose a multiline request with model and attachment controls.",
+  "previewHeight": 240,
+  "registryDependencies": [
+    "button",
+    "dropdown_menu",
+    "icons",
+    "input",
+    "popover",
+    "textarea",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_prompt_input::PromptInputPattern;",
+    "let panel = cx.new(|_| PromptInputPattern::default());"
+  ],
+  "api": {
+    "PromptInputPattern::default()": "Create the Prompt Input view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_prompt_input.rs` to connect it to your application."
+}

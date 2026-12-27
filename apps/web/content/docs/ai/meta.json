@@ -1,0 +1,4 @@
+{
+  "title": "AI Components",
+  "pages": ["index", "chat", "prompt_input", "message", "model_selector", "suggestion", "confirmation", "checkpoint", "context", "reasoning", "chain_of_thought", "plan", "queue", "task", "subagent", "tool", "sources", "inline_citation", "file_tree", "terminal", "stack_trace", "test_results"]
+}

@@ -68,7 +68,8 @@ test('component guides separate installation, usage and the full example', t => 
   const items = loadRegistry();
   publish(items, dir);
   for (const item of items.filter(i => i.type === 'component')) {
-    const route = item.name === 'theme_toggle' ? 'theming' : 'components/' + item.name;
+    const route = item.section === 'ai' ? 'ai/' + item.name.slice(3)
+      : item.section === 'blocks' ? 'blocks/' + item.name.slice(6) : item.name === 'theme_toggle' ? 'theming' : 'components/' + item.name;
     const page = readFileSync(join(dir, 'content/docs', route + '.mdx'), 'utf8');
     const [install, usage] = page.split('## Usage');
     assert.match(install, /## Installation\s+<Tabs className="install-tabs"/);
@@ -77,10 +78,16 @@ test('component guides separate installation, usage and the full example', t => 
     assert.ok(item.usage.length);
     for (const snippet of item.usage) assert.ok(usage.includes(snippet));
     const preview = install.split('## Installation')[0];
-    assert.ok(preview.includes(item.example.trim()));
-    assert.ok(preview.includes('<ExpandableCode>'));
     assert.ok(usage.includes('## API reference'));
-    assert.equal(page.split(item.example.trim()).length, 2);
+    if (item.section === 'blocks') {
+      assert.ok(preview.includes('<BlockViewer '));
+      const data = JSON.parse(readFileSync(join(dir, 'public/r', item.name + '.json')));
+      assert.equal(data.example, item.example);
+    } else {
+      assert.ok(preview.includes(item.example.trim()));
+      assert.ok(preview.includes('<ExpandableCode>'));
+      assert.equal(page.split(item.example.trim()).length, 2);
+    }
   }
   assert.deepEqual(items.find(i => i.name === 'button').files.map(f => f.path),
     ['src/primitives/theme.rs', 'src/primitives/motion.rs', 'src/components/button.rs']);
@@ -209,4 +216,43 @@ test('RTL previews use Arabic labels and the bundled Arabic font', () => {
     assert.doesNotMatch(source, /\p{Script=Hebrew}/u);
     assert.match(source, /font_family\("Noto Sans Arabic"\)/);
   }
+});
+
+test('AI patterns have distinct install names, previews and navigation', t => {
+  const { dir } = fixture(t);
+  const registry = loadRegistry();
+  publish(registry, dir);
+  const patterns = registry.filter(item => item.section === 'ai');
+  const meta = JSON.parse(readFileSync(new URL('../apps/web/content/docs/ai/meta.json', import.meta.url)));
+  assert.deepEqual(meta.pages.filter(slug => slug !== 'index').sort(),
+    patterns.map(item => item.name.slice(3)).sort());
+  for (const { name } of patterns) {
+    const mdx = readFileSync(join(dir, 'content/docs/ai', name.slice(3) + '.mdx'), 'utf8');
+    assert.ok(mdx.includes(`<ComponentPreview name="${name}"`));
+    assert.ok(mdx.includes('gpui-ui add ' + name));
+    assert.ok(!existsSync(join(dir, 'content/docs/components', name + '.mdx')));
+  }
+  assert.ok(existsSync(join(dir, 'content/docs/components/message.mdx')));
+  assert.ok(existsSync(join(dir, 'content/docs/ai/message.mdx')));
+  const chat = registry.find(item => item.name === 'ai_chat');
+  assert.ok(chat.files.some(file => file.path === 'src/components/message.rs'));
+  assert.equal(registry.find(item => item.name === 'date_picker').dependencies.chrono,
+    registry.find(item => item.name === 'calendar').dependencies.chrono);
+});
+
+test('blocks have separate docs and install all supporting controls', t => {
+  const { dir } = fixture(t);
+  const items = loadRegistry();
+  publish(items, dir);
+  const meta = JSON.parse(readFileSync(new URL('../apps/web/content/docs/blocks/meta.json', import.meta.url)));
+  const names = items.filter(item => item.section === 'blocks').map(item => item.name.slice(6));
+  assert.deepEqual(meta.pages.slice().sort(), names.sort());
+  for (const slug of names) {
+    const page = readFileSync(join(dir, 'content/docs/blocks', slug + '.mdx'), 'utf8');
+    assert.ok(page.includes(`gpui-ui add block_${slug}`));
+    assert.ok(page.includes(`<BlockViewer name="block_${slug}"`));
+  }
+  const files = items.find(item => item.name === 'block_workspace').files.map(file => file.path);
+  for (const name of ['block_project_summary', 'block_task_list', 'button', 'checkbox'])
+    assert.ok(files.includes(`src/components/${name}.rs`));
 });

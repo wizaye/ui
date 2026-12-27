@@ -1,0 +1,23 @@
+{
+  "title": "Model Selector",
+  "description": "Filter available models and choose one for the next prompt.",
+  "previewHeight": 412,
+  "registryDependencies": [
+    "button",
+    "dropdown_menu",
+    "icons",
+    "input",
+    "popover",
+    "textarea",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_model_selector::ModelSelectorPattern;",
+    "let panel = cx.new(|_| ModelSelectorPattern::default());"
+  ],
+  "api": {
+    "ModelSelectorPattern::default()": "Create the Model Selector view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_model_selector.rs` to connect it to your application."
+}

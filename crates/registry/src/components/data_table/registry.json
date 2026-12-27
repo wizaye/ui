@@ -1,0 +1,24 @@
+{
+  "title": "Data Table",
+  "description": "Filter, sort and paginate records while keeping selection tied to stable row IDs.",
+  "previewHeight": 530,
+  "registryDependencies": [
+    "button",
+    "checkbox",
+    "dropdown_menu",
+    "icons",
+    "input",
+    "popover",
+    "table",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::data_table::DataTable;",
+    "DataTable::new(\"names\", [\"Ada\", \"Lin\"], \n    .on_change(cx.listener(|view, state, _, cx| {\n        view.state = state.clone();\n        cx.notify();\n    }))"
+  ],
+  "api": {
+    "name": " *name))",
+    "on_change": "Save the returned DataTableState for the next render.",
+    "page_size": "Limit the number of records on each page."
+  }
+}

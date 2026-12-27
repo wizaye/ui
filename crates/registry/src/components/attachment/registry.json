@@ -1,0 +1,16 @@
+{
+  "title": "Attachment",
+  "description": "Show a file with upload status and a remove or retry action.",
+  "previewHeight": 330,
+  "registryDependencies": [
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::attachment::Attachment;",
+    "Attachment::new(\"report\").title(\"Report.pdf\").description(\"128 KB\")"
+  ],
+  "api": {
+    "state": "Reflect the current upload state.",
+    "action": "Offer a retry or remove button."
+  }
+}

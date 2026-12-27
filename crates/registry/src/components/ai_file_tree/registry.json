@@ -1,0 +1,18 @@
+{
+  "title": "File Tree",
+  "description": "Explore nested folders and select a file from a project tree.",
+  "previewHeight": 356,
+  "registryDependencies": [
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::ai_file_tree::FileTreePattern;",
+    "let panel = cx.new(|_| FileTreePattern::default());"
+  ],
+  "api": {
+    "FileTreePattern::default()": "Create the File Tree view with its local example state."
+  },
+  "section": "ai",
+  "composition": "Keep the panel entity on your view and render it with `.child(panel.clone())`. This [AI example](/docs/ai) uses local sample data. Edit `src/components/ai_file_tree.rs` to connect it to your application."
+}
