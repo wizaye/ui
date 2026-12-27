@@ -6,7 +6,7 @@ use gpui::{
 };
 use std::{cell::Cell, time::Duration};
 
-const SLIDE: Duration = Duration::from_millis(200);
+const SLIDE: Duration = Duration::from_millis(crate::primitives::motion::SLOW_MS);
 
 /// A panel's height transition, kept across frames. It starts at its target, so an item that
 /// is open when it mounts doesn't slide open.
@@ -356,14 +356,14 @@ mod tests {
             ..Slide::default()
         };
         assert_eq!(slide.value(ms(0)), 0.);
-        let halfway = slide.value(ms(100));
+        let halfway = slide.value(ms(120));
         assert!((halfway - 0.68464).abs() < 0.0001);
         slide.open = false;
         slide.from = halfway;
-        slide.since = ms(100);
-        assert_eq!(slide.value(ms(100)), halfway);
-        assert!(slide.value(ms(236)) > 0.);
-        assert_eq!(slide.value(ms(237)), 0.);
+        slide.since = ms(120);
+        assert_eq!(slide.value(ms(120)), halfway);
+        assert!(slide.value(ms(284)) > 0.);
+        assert_eq!(slide.value(ms(285)), 0.);
     }
 
     #[test]

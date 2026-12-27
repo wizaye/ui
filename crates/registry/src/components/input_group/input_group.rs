@@ -1,14 +1,13 @@
+use crate::primitives::motion::FAST_SPRING;
 use std::sync::Arc;
 
 use gpui::{
     AnimationExt, AnyElement, App, BoxShadow, ElementId, Entity, Focusable, FontWeight,
-    MouseButton, Pixels, SpringAnimation, SpringConfig, Window, div, point, prelude::*, px,
+    MouseButton, Pixels, SpringAnimation, Window, div, point, prelude::*, px,
 };
 
 use crate::components::input::{InputStyle, TextInput, focus_ring};
 use crate::primitives::theme::ActiveTheme;
-
-const FOCUS_SPRING: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 
 /// A text input with addons (prefix text, a unit, a shortcut hint, a button) inside one border.
 ///
@@ -269,7 +268,7 @@ impl RenderOnce for InputGroup {
             // The border color and focus ring ease in and out, like a lone `TextInput`.
             .with_spring(
                 spring_id,
-                SpringAnimation::new(FOCUS_SPRING).to(focused && !disabled),
+                SpringAnimation::new(FAST_SPRING).to(focused && !disabled),
                 move |this, phase| {
                     let focus = phase.interpolate_clamped(0.0, 1.0);
                     let border = phase.interpolate_clamped(idle_border, focus_border);

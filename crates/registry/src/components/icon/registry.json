@@ -1,0 +1,16 @@
+{
+  "title": "Icon",
+  "description": "Render editable vector icons from Lucide, Phosphor, theSVG or your own artwork as GPUI elements.",
+  "registryDependencies": [],
+  "previewHeight": 160,
+  "usage": [
+    "use crate::components::icon::Icon;\nuse gpui::{Styled, px, rgb};",
+    "Icon::new(br#\"<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"6\"/></svg>\"#)\n    .size(px(20.0)).text_color(rgb(0x6366f1))"
+  ],
+  "composition": "### Generate typed icons\n\nRun this in your Cargo package. The CLI installs the wrapper if needed. Each imported icon becomes an editable Rust function under `src/components/icon/`. Commit the Rust files with your app. They work offline without an icon-pack crate or separate SVG files.\n\n```bash\ngpui-ui icons add lucide:rocket phosphor:planet:bold thesvg:google\ngpui-ui icons add ./art/mark.svg\n```\n\n```rust\nuse crate::components::icon::{lucide, phosphor, thesvg, custom};\nuse gpui::{div, prelude::*, px, rgb};\n\ndiv().flex().gap(px(12.0))\n    .child(lucide::rocket().size(px(20.0)).text_color(rgb(0x6366f1)))\n    .child(phosphor::planet_bold())\n    .child(thesvg::google().size(px(24.0)))\n    .child(custom::mark())\n```\n\n### Choose a source\n\n| Source | Identifier | Rendering |\n| --- | --- | --- |\n| [Lucide](https://lucide.dev/icons/) | `lucide:rocket` | Inherits text color |\n| [Phosphor](https://phosphoricons.com/) | `phosphor:planet:bold` | Inherits text color |\n| [theSVG](https://thesvg.org/) | `thesvg:google` | Original fills and gradients |\n| Local | `./art/mark.svg` | Original colors |\n\nPhosphor defaults to `regular`. Other weights are `thin`, `light`, `bold`, `fill` and `duotone`. For theSVG, append an available variant filename without its extension. Check each brand’s usage terms.\n\n### Edit the paths\n\nOpen the generated function and change its inline SVG. For a theme-colored local icon, replace the function body after the SVG constant with `Icon::new(DATA.as_bytes())`. GPUI rasterizes the vector paths as a mask or a full-color image and composites them on the GPU. The CLI accepts standalone SVGs up to 1 MiB with simple filenames and refuses duplicate functions.",
+  "api": {
+    "Icon::new(bytes)": "Render a tintable 16px mask. Use size and text_color to style it.",
+    "Icon::image(bytes)": "Build a reusable shared SVG image.",
+    "Icon::original(image)": "Draw an image with its original colors."
+  }
+}

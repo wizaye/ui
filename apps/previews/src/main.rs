@@ -24,9 +24,12 @@ pub fn start() -> Result<(), wasm_bindgen::JsValue> {
     gpui_platform::single_threaded_web().run(move |cx: &mut gpui::App| {
         use std::borrow::Cow;
         let mut fonts: Vec<Cow<'static, [u8]>> = vec![
-            Cow::Borrowed(include_bytes!("../fonts/Geist-Regular.ttf")),
-            Cow::Borrowed(include_bytes!("../fonts/Geist-Medium.ttf")),
+            Cow::Borrowed(gpui_ui_registry::GEIST),
+            Cow::Borrowed(gpui_ui_registry::GEIST_MEDIUM),
         ];
+        if name == "block_dashboard" {
+            fonts.push(Cow::Borrowed(gpui_ui_registry::GEIST_MONO));
+        }
         if name.ends_with("/rtl") {
             fonts.push(Cow::Borrowed(include_bytes!("../fonts/NotoSansArabic.ttf")));
         }

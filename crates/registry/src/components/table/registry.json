@@ -3,6 +3,7 @@
   "description": "Arrange records under aligned column headings.",
   "previewHeight": 480,
   "registryDependencies": [
+    "motion",
     "theme"
   ],
   "usage": [

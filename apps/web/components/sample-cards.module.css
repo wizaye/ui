@@ -1,0 +1,52 @@
+.frame { container-type:inline-size; width:100%; --ink:var(--color-fd-foreground); --paper:var(--color-fd-background); --sub:var(--color-fd-muted-foreground); --tile:#fff; --field:#f5f5f5; --line:color-mix(in srgb,var(--ink) 11%,transparent); --button:var(--ink); --edge:calc(var(--corner) * 1.65); }
+:global(.dark) .frame {color-scheme:dark;--tile:#171717;--field:#252525}
+:global(.light) .frame {color-scheme:light}
+.cards,.stack,.card { display:grid; min-width:0; align-content:start; gap:calc(var(--pad) + 5px); }
+.cards { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:14px; line-height:1.4; }
+.card { grid-template-columns:minmax(0,1fr); padding:calc(var(--pad) + 5px); gap:var(--pad); background:var(--tile); border:1px solid var(--line); border-radius:var(--edge); box-shadow:0 1px 3px #00000005; }
+.card strong {font-weight:550; font-size:16px; letter-spacing:-.025em}
+.card p,.card small {color:var(--sub);font-size:13px;font-weight:400}
+.card p {margin-top:calc(4px - var(--pad))}
+.card svg:not(.art svg,.area) {width:16px;height:16px;stroke-width:1.75;flex-shrink:0}
+.row,.between,.task,.card button,.card .solid {display:flex;align-items:center;gap:8px}
+.between {justify-content:space-between; flex-wrap:wrap;}
+.row {flex-wrap:wrap}
+.card button,.card select,.task {cursor:pointer}
+.card button:disabled {opacity:.45;cursor:default}
+.card :is(.soft,.solid,.outline,.cmd) {min-height:32px;justify-content:center; padding:5px 13px;border-radius:var(--corner);font-size:13px;font-weight:500;line-height:1.3;}
+.card .solid {background:var(--button);color:var(--paper)}
+.card .soft,.card .cmd {background:var(--field)}
+.card .outline {border:1px solid var(--line)}
+@media(hover:hover){.card :is(.solid,.outline,.soft,.cmd):hover {filter:brightness(.93);box-shadow:inset 0 0 0 1px var(--line)}}
+.card :is(input:not([type]),textarea,select) {width:100%; border-radius:var(--corner);background:var(--field);padding:9px 13px; outline-offset:2px; appearance:none; font:inherit;}
+.card textarea { height:94px;resize:vertical; }
+.field {position:relative}
+.field svg {position:absolute; right:12px; top:50%;transform:translateY(-50%);color:var(--sub);pointer-events:none}
+.card .clear {font-size:13px}
+.toggle {height:18px;width:31px;padding:3px;background:var(--field);border-radius:20px}
+.toggle:before {content:'';display:block;border-radius:100%;width:12px;height:12px;background:var(--ink)}
+.clear[aria-checked=true] .toggle {background:var(--button)}
+.clear[aria-checked=true] .toggle:before {transform:translateX(13px);background:var(--paper)}
+.plot {display:flex;align-items:end;height:155px;position:relative;margin:0 0 25px;gap:2.6%}
+.plot button {height:100%;flex:1;position:relative;align-items:end;justify-content:center}
+.plot span {background:var(--accent);border-radius:min(8px,var(--corner)) min(8px,var(--corner)) 0 0;width:100%;opacity:.76}
+.plot button[aria-pressed=true] span {opacity:1}
+.plot button[aria-pressed=true] small {color:var(--ink)}
+.plot small {position:absolute;top:calc(100% + 9px);font-size:11px}
+.area {width:100%;height:100%;position:absolute;inset:0}
+.stats {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats>div {display:grid;gap:4px;background:var(--field);padding:14px;border-radius:var(--corner)}
+.stats b {font-size:22px; font-weight:550;letter-spacing:-.04em}
+.card .cmd {justify-content:space-between;gap:6px;padding:10px}
+.cmd code {font:12px var(--font-mono);overflow-wrap:anywhere;user-select:all}
+.card .art {height:210px;justify-content:center;background:radial-gradient(var(--line) .8px,transparent 1px) center / 12px 12px;overflow:hidden;border-radius:var(--corner)}
+.art svg {height:100%;max-width:100%}
+@media(prefers-reduced-motion:no-preference){.art g {transition:transform var(--ui-slow)}.toggle:before {transition:transform var(--ui-moderate)}}
+.task input,.card input[type=range]{accent-color:var(--accent)}
+.task input {width:16px;height:16px}
+.task:has(:checked){color:var(--sub);text-decoration:line-through}
+.card progress {appearance:none;height:6px;width:100%;border-radius:12px;overflow:hidden;background:var(--field);accent-color:var(--accent)}
+.card progress::-webkit-progress-bar {background:var(--field)}
+.card progress::-webkit-progress-value {background:var(--accent)}
+@container(max-width:990px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.stack:last-child{grid-column:1/-1;grid-template-columns:1fr 1fr}}
+@container(max-width:655px){.cards,.stack:last-child{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.row{gap:5px}.card :is(.soft,.outline,.solid){padding-inline:9px;font-size:12px}}

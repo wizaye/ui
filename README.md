@@ -70,7 +70,7 @@ Try `accordion/multiple`, `badge/variants`, `badge/rtl`, `button`, `calendar`, `
 
 ## Local documentation
 
-Install [Node.js](https://nodejs.org/) 22 or newer and [pnpm](https://pnpm.io/installation) 10.18.1. If pnpm is missing, install it with `npm install -g pnpm@10.18.1`. On Windows, use `npm.cmd` and `pnpm.cmd` if PowerShell blocks the script wrappers.
+Install [Node.js](https://nodejs.org/) 22.13 or newer and [pnpm](https://pnpm.io/installation) 10.18.1. If pnpm is missing, install it with `npm install -g pnpm@10.18.1`. On Windows, use `npm.cmd` and `pnpm.cmd` if PowerShell blocks the script wrappers.
 
 ```sh
 node --version
@@ -101,7 +101,9 @@ The script uses an existing Trunk executable or downloads [Trunk 0.22.3](https:/
 
 Run `gpui-ui new` for the interactive template picker, or use `gpui-ui new studio --template multi-window` and run `cargo run` inside `studio`. The [app templates](apps/web/content/docs/templates.mdx) include single-window and multi-window dashboards with local sample data. Browse the [block gallery](http://localhost:3000/blocks) during local development. Install blocks independently with `gpui-ui add block_login block_sidebar`.
 
-From this repository, run `cargo run -p gpui-ui -- new` to try the interactive picker. Choose **tui** for a standalone Ratatui task board, or run `gpui-ui new console --template tui`. Inside the new project, run `cargo run`, move with the arrow keys, toggle tasks with Space and exit with Q. Set `NO_COLOR=1` for plain prompts.
+Run `cargo gpui-ui new` after installation, or `cargo run -p gpui-ui -- new` from this repository. Enter a project name and select a starter with the arrow keys. On templates with optional features, press Space to toggle each feature and Enter to continue. The CLI prints the commands to run your project.
+
+Choose **tui** for a standalone Ratatui task board, or run `gpui-ui new console --template tui`. Inside the new project, run `cargo run`, move with the arrow keys, toggle tasks with Space and exit with Q. Set `NO_COLOR=1` for plain prompts.
 
 Use `gpui-ui list` to browse controls and [AI components](apps/web/content/docs/ai/index.mdx) separately. For example, `gpui-ui add ai_chat` installs a conversation view with simulated replies. Use `gpui-ui add message` for the base layout or `gpui-ui add ai_message` for the interactive reply example.
 
@@ -111,6 +113,24 @@ From this checkout, install the CLI once. Reinstall after registry updates becau
 cargo install --locked --path crates/cli
 gpui-ui list
 ```
+
+### Scaffold a saved dashboard
+
+The install command provides both `gpui-ui` and `cargo gpui-ui`. Open the [composer](http://localhost:3000/create) with `pnpm dev`, choose a style and optional components, then select **Get Code** and **Copy Command**. Run the command in a parent directory outside this repo.
+
+```sh
+cargo gpui-ui init studio --preset "<saved composer URL>" --template dashboard
+cd studio
+cargo run
+```
+
+The CLI checks the downloaded settings against the 24-character preset ID and writes the app, selected fonts, dependencies and theme together. For a bare ID, set `GPUI_UI_URL` to the server origin (default `http://localhost:3000`). Use HTTPS for remote servers. To scaffold with defaults offline, use `cargo gpui-ui init studio`.
+
+Studio groups 14 bundled font families under **Sans** and **Mono**. Selecting a family loads it on demand for the preview. The CLI copies the selected font and its license into the app’s `fonts/` directory. The preset server, preview and CLI share [one font catalog](crates/registry/fonts/catalog.json).
+
+**Get Code** also supports existing projects with `cargo gpui-ui apply --preset "<saved composer URL>"`. After the first application, use `--only theme` or `--only fonts` for selective updates. The **Theme** tab exports Rust tokens.
+
+### Standalone components
 
 For a new desktop app, run these commands from a parent directory of your choice. The destination must be new.
 
@@ -122,6 +142,19 @@ cargo run
 ```
 
 The counter template already includes Button. For an existing Cargo package, run `gpui-ui add button accordion` beside its `Cargo.toml`. Add the new controls to your view to display them. The CLI registers modules, adds missing dependencies and preserves shared files. It refuses to overwrite explicitly requested source files.
+
+### SVG icons
+
+Generate typed GPUI elements from the package root. The CLI installs the Icon wrapper and writes editable Rust functions with inline vector data. No icon-pack crate or loose SVG files are needed at runtime.
+
+```sh
+gpui-ui icons add lucide:rocket phosphor:planet:bold thesvg:google
+gpui-ui icons add ./art/mark.svg
+```
+
+Import `crate::components::icon::{lucide, phosphor, thesvg, custom}` and use `lucide::rocket().size(px(20.0))`, `phosphor::planet_bold()`, `thesvg::google()` or `custom::mark()`. See the [Icon guide](http://localhost:3000/docs/components/icon).
+
+### Appearance
 
 The [Theming guide](http://localhost:3000/docs/theming) covers the shared palette and the standalone desktop switch. Run `gpui-ui add theme_toggle` to include Switch and its dependencies. If you replace an older toggle by hand, add `switch` first. When updating a previously installed Progress, merge the new `transition` helper from the [motion primitive](crates/registry/src/primitives/motion/motion.rs) into your local copy.
 

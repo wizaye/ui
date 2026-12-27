@@ -2,7 +2,9 @@
   "title": "Collapsible",
   "description": "Reveal optional details with a trigger of your choice.",
   "previewHeight": 330,
-  "registryDependencies": [],
+  "registryDependencies": [
+    "motion"
+  ],
   "usage": [
     "use crate::components::collapsible::Collapsible;",
     "Collapsible::new(\"details\", self.open)\n    .trigger(\"Show details\").content(\"Last updated today\").animated(true)\n    .on_open_change(cx.listener(|view, value: &bool, _, cx| {\n        view.open = *value;\n        cx.notify();\n    }))"

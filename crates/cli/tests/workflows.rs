@@ -291,3 +291,160 @@ fn standalone_terminal_template() {
     cli(tmp.path(), &args, false);
     assert_eq!(fs::read_to_string(app.join("src/main.rs")).unwrap(), main);
 }
+
+#[test]
+fn local_icon_import_preserves_bytes_and_existing_files() {
+    let tmp = tempfile::tempdir().unwrap();
+    cli(tmp.path(), &["new", "studio"], true);
+    let dir = tmp.path().join("studio");
+    let root = dir.as_path();
+    let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#0369a1" d="M0 0h16v16Z"/></svg>"##;
+    fs::write(root.join("custom.svg"), svg).unwrap();
+    fs::write(root.join("invalid.svg"), "<!DOCTYPE html><html/>").unwrap();
+    let out = root.join("src/components/icon/custom.rs");
+    cli(root, &["icons", "add", "custom.svg", "invalid.svg"], false);
+    assert!(!out.exists());
+    cli(root, &["icons", "add", "custom.svg"], true);
+    let source = fs::read_to_string(&out).unwrap();
+    assert!(source.contains(svg) && source.contains("pub fn custom()"));
+    assert!(!root.join("assets").exists());
+    assert!(
+        fs::read_to_string(root.join("src/components/icon.rs"))
+            .unwrap()
+            .contains("pub mod custom;")
+    );
+    let edited = source.replace("#0369a1", "#123456");
+    fs::write(&out, &edited).unwrap();
+    cli(root, &["icons", "add", "custom.svg"], false);
+    assert_eq!(fs::read_to_string(out).unwrap(), edited);
+}
+
+#[test]
+fn cargo_init_verifies_the_preset_before_writing() {
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+    let tmp = tempfile::tempdir().unwrap();
+    let id = "3ea8380a0ce7de691824c656";
+    let config = r#"{"font":"mono","accent":"ec4899","radius":6,"spacing":10,"chart":"bar","add":["button","calendar"]}"#;
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let origin = format!("http://{}", server.local_addr().unwrap());
+    let handle = std::thread::spawn(move || {
+        for body in ["{}", config] {
+            let (mut connection, _) = server.accept().unwrap();
+            let mut buf = [0; 2048];
+            let n = connection.read(&mut buf).unwrap();
+            assert!(
+                String::from_utf8_lossy(&buf[..n]).starts_with(&format!("GET /api/presets/{id} "))
+            );
+            write!(
+                connection,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            )
+            .unwrap();
+        }
+    });
+    let app = tmp.path().join("studio");
+    cli(
+        tmp.path(),
+        &[
+            "init",
+            "studio",
+            "--preset",
+            &format!("{origin}/create?preset={id}"),
+        ],
+        false,
+    );
+    assert!(!app.exists());
+    let result = Command::new(env!("CARGO_BIN_EXE_cargo-gpui-ui"))
+        .current_dir(tmp.path())
+        .env("GPUI_UI_URL", origin)
+        .args(["gpui-ui", "init", "studio", "--preset", id])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    handle.join().unwrap();
+    let view = fs::read_to_string(app.join("src/gpui_preset.rs")).unwrap();
+    assert!(
+        view.contains("0xec4899") && view.contains("Geist Mono") && view.contains("bars: true")
+    );
+    assert!(
+        app.join("fonts/GeistMono.ttf").exists() && app.join("fonts/GeistMono-OFL.txt").exists()
+    );
+    for component in ["button", "calendar", "block_dashboard"] {
+        assert!(app.join(format!("src/components/{component}.rs")).exists());
+    }
+}
+
+#[test]
+fn get_code_creates_a_workspace_and_keeps_scoped_changes_separate() {
+    use sha2::{Digest, Sha256};
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    let tmp = tempfile::tempdir().unwrap();
+    cli(
+        tmp.path(),
+        &[
+            "init",
+            "sample",
+            "--template",
+            "multi-window",
+            "--workspace",
+            "--rtl",
+            "--pointer",
+        ],
+        true,
+    );
+    let root = tmp.path().join("sample");
+    let app = root.join("app");
+    let source = app.join("src/gpui_preset.rs");
+    assert!(root.join("Cargo.toml").is_file() && app.join("src/windows.rs").is_file());
+    let initial = fs::read_to_string(&source).unwrap();
+    assert!(initial.contains("rtl: true, pointer: true"));
+    assert!(app.join("src/components/block_workspace.rs").is_file());
+    let apply = |scope: &str, success: bool| {
+        let config = r#"{"font":"mono","accent":"ec4899","radius":6,"spacing":10,"chart":"bar","add":["calendar"]}"#;
+        let digest = format!("{:x}", Sha256::digest(config.as_bytes()));
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!(
+            "http://{}/create?preset={}",
+            server.local_addr().unwrap(),
+            &digest[..24]
+        );
+        let task = std::thread::spawn(move || {
+            let (mut stream, _) = server.accept().unwrap();
+            let mut buf = [0; 2048];
+            let _ = stream.read(&mut buf).unwrap();
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                config.len(),
+                config
+            )
+            .unwrap();
+        });
+        let mut args = vec!["apply", "--preset", &url];
+        if scope != "full" {
+            args.extend(["--only", scope]);
+        }
+        cli(&root, &args, success);
+        task.join().unwrap();
+    };
+    apply("fonts", true);
+    let fonts = fs::read_to_string(&source).unwrap();
+    assert!(fonts.contains("Geist Mono") && fonts.contains("0x3b82f6"));
+    apply("theme", true);
+    let theme = fs::read_to_string(&source).unwrap();
+    assert!(theme.contains("Geist Mono") && theme.contains("0xec4899"));
+    let calendar = app.join("src/components/calendar.rs");
+    assert!(!calendar.exists());
+    apply("full", true);
+    assert!(calendar.is_file());
+    fs::write(&source, "// local edit").unwrap();
+    apply("full", false);
+    assert_eq!(fs::read_to_string(source).unwrap(), "// local edit");
+}

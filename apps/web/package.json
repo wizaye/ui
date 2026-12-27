@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node ../../scripts/docs.mjs build",
     "dev": "node --watch --watch-preserve-output ../../scripts/docs.mjs dev",
-    "start": "serve out",
+    "start": "node server.mjs",
     "types:check": "node ../../scripts/docs.mjs registry && next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -13,9 +13,11 @@
     "fumadocs-core": "17.0.4",
     "fumadocs-mdx": "16.1.6",
     "fumadocs-ui": "17.0.4",
+    "lucide-react": "1.96.0",
     "next": "16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "serve-handler": "6.1.7",
     "zod": "4.6.7"
   },
   "devDependencies": {

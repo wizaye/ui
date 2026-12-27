@@ -3,6 +3,7 @@
   "description": "Place icons, units or actions inside a text field’s border.",
   "previewHeight": 190,
   "registryDependencies": [
+    "motion",
     "input",
     "theme"
   ],

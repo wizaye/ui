@@ -277,7 +277,9 @@ impl Render for Workspace {
                         }))
                 },
             ));
-        let [start, end] = project.colors;
+        let style = cx.try_global::<crate::primitives::theme::Design>().copied();
+        let [start, end] = style.map_or(project.colors, |s| [s.accent, s.accent]);
+        let rtl = crate::primitives::theme::Controls::current(cx).rtl;
         div()
             .size_full()
             .flex()
@@ -285,6 +287,8 @@ impl Render for Workspace {
             .text_color(c.foreground)
             .text_sm()
             .when(cfg!(target_family = "wasm"), |el| el.font_family("Geist"))
+            .when_some(style, |d, s| d.font_family(s.font))
+            .when(rtl, |d| d.flex_row_reverse())
             .when(self.sidebar && wide, |root| root.child(navigation))
             .child(
                 div()
@@ -301,7 +305,7 @@ impl Render for Workspace {
                             .flex()
                             .flex_col()
                             .p(if wide { px(24.) } else { px(14.) })
-                            .gap_5()
+                            .gap(px(style.map_or(20., |s| s.spacing)))
                             .child(header)
                             .child(
                                 ProjectSummary::new(project.title, done, project.tasks.len())

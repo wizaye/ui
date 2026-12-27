@@ -1,14 +1,13 @@
+use crate::primitives::motion::PANEL_SPRING;
 use std::sync::Arc;
 
 use gpui::{
-    AnimationExt, AnyElement, App, ElementId, Pixels, SpringAnimation, SpringConfig, Window, div,
-    prelude::*, px,
+    AnimationExt, AnyElement, App, ElementId, Pixels, SpringAnimation, Window, div, prelude::*, px,
 };
 
 /// For [`Collapsible::animated`]: critically damped (damping = 2 * sqrt(stiffness)), so the
 /// content grows and shrinks in about 200ms without bouncing, and a toggle mid-animation turns
 /// around smoothly.
-const HEIGHT_SPRING: SpringConfig = SpringConfig::new(625.0, 50.0, 1.0);
 
 type OpenChangeHandler = Box<dyn Fn(&bool, &mut Window, &mut App) + 'static>;
 
@@ -108,7 +107,7 @@ impl RenderOnce for Collapsible {
                 .child(div().flex_none().flex().flex_col().children(self.content))
                 .with_spring(
                     child_id("content-spring"),
-                    SpringAnimation::new(HEIGHT_SPRING).to(open),
+                    SpringAnimation::new(PANEL_SPRING).to(open),
                     move |this, phase| match measured {
                         // Fully open, the height is left to layout so content that grows (such
                         // as a nested collapsible opening) isn't clipped to last frame's size.

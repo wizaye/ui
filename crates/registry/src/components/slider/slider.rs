@@ -1,9 +1,10 @@
+use crate::primitives::motion::CONTROL_SPRING;
 use std::rc::Rc;
 
 use gpui::{
     AnimationExt, App, Bounds, ElementId, EmptyView, FocusHandle, HitboxBehavior, Hsla,
-    KeyDownEvent, MouseButton, Pixels, Point, SpringAnimation, SpringConfig, SpringPlayback,
-    Window, canvas, div, prelude::*, px, relative,
+    KeyDownEvent, MouseButton, Pixels, Point, SpringAnimation, SpringPlayback, Window, canvas, div,
+    prelude::*, px, relative,
 };
 
 use crate::primitives::theme::{ActiveTheme, FocusRing, focus_visible};
@@ -17,7 +18,6 @@ const TRACK_HEIGHT: Pixels = px(4.0);
 const RING: Pixels = px(3.0);
 
 /// carries the thumb and fill to a clicked or keyed value.
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 
 /// The direction the track runs in.
 #[derive(Clone, Copy, Default, PartialEq)]
@@ -251,7 +251,11 @@ impl RenderOnce for Slider {
         } else {
             SpringPlayback::Running
         };
-        let glide = move |to: f32| SpringAnimation::new(EASE).to(to).playback(playback);
+        let glide = move |to: f32| {
+            SpringAnimation::new(CONTROL_SPRING)
+                .to(to)
+                .playback(playback)
+        };
 
         // A lone thumb fills from `min`; several fill between the outermost thumbs.
         let (fill_from, fill_to) = if values.len() == 1 {
@@ -317,7 +321,7 @@ impl RenderOnce for Slider {
                 })
                 .child(div().with_spring(
                     "ring",
-                    SpringAnimation::new(EASE).to(ringed),
+                    SpringAnimation::new(CONTROL_SPRING).to(ringed),
                     move |this, phase| {
                         let spread = RING * phase.interpolate_clamped(0.0, 1.0);
                         this.absolute()

@@ -3,6 +3,7 @@
   "description": "Set a numeric value by dragging the thumb or pressing arrow keys.",
   "previewHeight": 170,
   "registryDependencies": [
+    "motion",
     "theme",
     "touch"
   ],

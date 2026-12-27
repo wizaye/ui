@@ -40,4 +40,8 @@ pnpm build
 pnpm --filter web start
 ```
 
-Serve `apps/web/out` at the site root. Check `/docs/components/accordion`, `/r/index.json` and `/r/calendar.json`. Keep preview HTML and registry JSON revalidatable. The build writes immutable cache rules for hashed JS and WASM in `out/_headers`. Apply equivalent rules if your host ignores that file. Configure content negotiation for the generated Brotli and gzip files or use CDN compression. Serve WebAssembly as `application/wasm`.
+Use Node 22.13 or newer. The start command serves both `out` and the preset API on `PORT` (default 3000). The dev command connects the same API automatically. A static-only host needs to proxy `/api/presets` to this server. Keep a persistent writable volume for `GPUI_PRESET_DB` (default `.gpui-ui/presets.db` at the repository root). Use one service instance per database. Terminate HTTPS at your production proxy and apply per-client write limits.
+
+`POST /api/presets` accepts validated theme choices and component names, canonicalizes them and returns the first 24 hexadecimal characters of the SHA-256 digest. `GET /api/presets/<id>` returns the immutable JSON. Never put secrets in a preset. The shared link is public.
+
+ Check `/docs/components/accordion`, `/r/index.json` and `/r/calendar.json`. Keep preview HTML and registry JSON revalidatable. The build writes immutable cache rules for hashed JS and WASM in `out/_headers`. Apply equivalent rules if your host ignores that file. Configure content negotiation for the generated Brotli and gzip files or use CDN compression. Serve WebAssembly as `application/wasm`.

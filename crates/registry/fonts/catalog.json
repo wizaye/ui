@@ -1,0 +1,16 @@
+[
+  {"id": "geist", "name": "Geist", "group": "Sans", "files": ["Geist-Regular.ttf", "Geist-Medium.ttf"], "license": "Geist-OFL.txt"},
+  {"id": "inter", "name": "Inter", "group": "Sans", "files": ["Inter.ttf"], "license": "Inter-OFL.txt"},
+  {"id": "dmsans", "name": "DM Sans", "group": "Sans", "files": ["DMSans.ttf"], "license": "DMSans-OFL.txt"},
+  {"id": "manrope", "name": "Manrope", "group": "Sans", "files": ["Manrope.ttf"], "license": "Manrope-OFL.txt"},
+  {"id": "spacegrotesk", "name": "Space Grotesk", "group": "Sans", "files": ["SpaceGrotesk.ttf"], "license": "SpaceGrotesk-OFL.txt"},
+  {"id": "plusjakartasans", "name": "Plus Jakarta Sans", "group": "Sans", "files": ["PlusJakartaSans.ttf"], "license": "PlusJakartaSans-OFL.txt"},
+  {"id": "outfit", "name": "Outfit", "group": "Sans", "files": ["Outfit.ttf"], "license": "Outfit-OFL.txt"},
+  {"id": "mono", "name": "Geist Mono", "group": "Mono", "files": ["GeistMono.ttf"], "license": "GeistMono-OFL.txt"},
+  {"id": "jetbrainsmono", "name": "JetBrains Mono", "group": "Mono", "files": ["JetBrainsMono.ttf"], "license": "JetBrainsMono-OFL.txt"},
+  {"id": "firacode", "name": "Fira Code", "group": "Mono", "files": ["FiraCode.ttf"], "license": "FiraCode-OFL.txt"},
+  {"id": "sourcecodepro", "name": "Source Code Pro", "group": "Mono", "files": ["SourceCodePro.ttf"], "license": "SourceCodePro-OFL.txt"},
+  {"id": "robotomono", "name": "Roboto Mono", "group": "Mono", "files": ["RobotoMono.ttf"], "license": "RobotoMono-OFL.txt"},
+  {"id": "spacemono", "name": "Space Mono", "group": "Mono", "files": ["SpaceMono.ttf"], "license": "SpaceMono-OFL.txt"},
+  {"id": "ibmplexmono", "name": "IBM Plex Mono", "group": "Mono", "files": ["IBMPlexMono.ttf"], "license": "IBMPlexMono-OFL.txt"}
+]

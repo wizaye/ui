@@ -9,13 +9,14 @@
 //! cx.subscribe(&code, |this, _, event: &OtpEvent, cx| { /* OtpEvent::Complete(code) */ }).detach();
 //! ```
 
+use crate::primitives::motion::CONTROL_SPRING;
 use std::{ops::Range, time::Duration};
 
 use gpui::{
     Animation, AnimationExt, App, Bounds, ClipboardItem, Context, ElementId, ElementInputHandler,
     EntityInputHandler, EventEmitter, FocusHandle, Focusable, KeyDownEvent, MouseButton,
-    MouseDownEvent, Pixels, Point, SharedString, SpringAnimation, SpringConfig, Task,
-    UTF16Selection, Window, canvas, deferred, div, prelude::*, px, svg,
+    MouseDownEvent, Pixels, Point, SharedString, SpringAnimation, Task, UTF16Selection, Window,
+    canvas, deferred, div, prelude::*, px, svg,
 };
 
 use crate::primitives::icons::MINUS;
@@ -24,8 +25,6 @@ use crate::primitives::theme::ActiveTheme;
 const CARET_BLINK: Duration = Duration::from_millis(1250);
 /// Each fade takes a fifth of the blink; the caret holds still in between.
 const CARET_FADE: Duration = Duration::from_millis(250);
-
-const SLOT_SPRING: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 
 const SLOT_SIZE: Pixels = px(32.);
 
@@ -426,7 +425,7 @@ impl Render for InputOtp {
                 // The border and ring ease in and out as the active slot moves.
                 .with_spring(
                     ("slot-active", ix),
-                    SpringAnimation::new(SLOT_SPRING).to(is_active),
+                    SpringAnimation::new(CONTROL_SPRING).to(is_active),
                     move |this, phase| {
                         let amount = phase.interpolate_clamped(0.0, 1.0);
                         let this = this

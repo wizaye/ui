@@ -115,7 +115,13 @@ impl RenderOnce for Badge {
             return base.into_any_element();
         };
         let hovered = window.use_keyed_state(id.clone(), cx, |_, _| false);
-        let hover = progress(id.clone(), *hovered.read(cx), 150, window, cx);
+        let hover = progress(
+            id.clone(),
+            *hovered.read(cx),
+            crate::primitives::motion::FAST_MS,
+            window,
+            cx,
+        );
         base.id(id)
             .role(Role::Link)
             .aria_label(self.label)

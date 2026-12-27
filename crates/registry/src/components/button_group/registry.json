@@ -3,6 +3,7 @@
   "description": "Join related actions with shared edges and spacing.",
   "previewHeight": 480,
   "registryDependencies": [
+    "motion",
     "button",
     "input",
     "theme"

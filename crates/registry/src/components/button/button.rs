@@ -133,13 +133,22 @@ impl RenderOnce for Button {
         let dark = theme == Theme::Dark;
         let hovered = window.use_keyed_state(self.id.clone(), cx, |_, _| false);
         let active = !self.disabled && *hovered.read(cx);
-        let hover = progress(self.id.clone(), active, 150, window, cx);
+        let hover = progress(
+            self.id.clone(),
+            active,
+            crate::primitives::motion::FAST_MS,
+            window,
+            cx,
+        );
         let (height, padding, font, radius, gap) = match self.size {
             ButtonSize::ExtraSmall => (24., 8., 12., 6., 4.),
             ButtonSize::Small => (28., 10., 12.8, 6., 4.),
             ButtonSize::Medium => (32., 10., 14., 8., 6.),
             ButtonSize::Large => (36., 10., 14., 8., 6.),
         };
+        let design = cx.try_global::<crate::primitives::theme::Design>().copied();
+        let controls = crate::primitives::theme::Controls::current(cx);
+        let radius = design.map_or(radius, |s| s.radius.min(height / 2.));
         let inset = if height < 32. { 6. } else { 8. };
         let danger = if dark {
             rgb(0xff6467)
@@ -149,6 +158,9 @@ impl RenderOnce for Button {
         let mut base = div()
             .id(self.id)
             .role(Role::Button)
+            .when(controls.pointer && !self.disabled, |d| d.cursor_pointer())
+            .when(controls.rtl, |d| d.flex_row_reverse())
+            .when_some(design, |d, s| d.font_family(s.font))
             .when_some(self.expanded, |s, open| s.aria_expanded(open))
             .aria_label(self.label.clone())
             .flex()

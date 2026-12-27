@@ -1,9 +1,10 @@
+use crate::primitives::motion::CONTROL_SPRING;
 use std::{cell::Cell, rc::Rc, sync::Arc};
 
 use gpui::{
     AnimationExt, AnyElement, App, BoxShadow, ClickEvent, ElementId, Entity, Focusable, FontWeight,
-    Hsla, Interpolate, MouseButton, SharedString, SpringAnimation, SpringAnimationElement,
-    SpringConfig, Window, div, point, prelude::*, px,
+    Hsla, Interpolate, MouseButton, SharedString, SpringAnimation, SpringAnimationElement, Window,
+    div, point, prelude::*, px,
 };
 
 use crate::components::button::{ButtonSize, ButtonVariant};
@@ -494,8 +495,6 @@ impl RenderOnce for ButtonGroup {
     }
 }
 
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
-
 /// The colors a control eases between as it is hovered or changes state.
 #[derive(Clone, Copy, PartialEq)]
 struct Paint {
@@ -579,7 +578,7 @@ fn ease_to<E: IntoElement + 'static>(
     });
     element.with_spring(
         id,
-        SpringAnimation::new(EASE).to(run),
+        SpringAnimation::new(CONTROL_SPRING).to(run),
         move |element, position| {
             let span = run - start;
             let t = if span > 0.0 {

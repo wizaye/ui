@@ -3,6 +3,7 @@
   "description": "Show the path from a workspace to the current page.",
   "previewHeight": 360,
   "registryDependencies": [
+    "motion",
     "icons",
     "theme"
   ],

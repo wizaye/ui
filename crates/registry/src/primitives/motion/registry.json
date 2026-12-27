@@ -7,9 +7,10 @@
     "let fraction = progress(\"details\", expanded, 200, window, cx);"
   ],
   "api": {
+    "FAST_SPRING / CONTROL_SPRING / PANEL_SPRING": "Choose a fast hover, a control selection or a panel transition. The corresponding FAST_MS, MODERATE_MS and SLOW_MS values are 80, 160 and 240 milliseconds.",
     "ease_out(t)": "Map elapsed time from 0 to 1 to the ease-out curve used by Accordion panels.",
     "spinner(size, window, cx)": "Draw a rotating arc in the current text color. Use 12 px inside a badge or 16 px inside a button.",
     "progress(id, active, milliseconds, window, cx)": "Call during rendering with a stable ID. Returns 0 when inactive and 1 when active, with eased intermediate values during a transition.",
-    "transition(id, target, milliseconds, window, cx)": "Animate a numeric value with the standard cubic B\u00e9zier curve (0.4, 0, 0.2, 1). The first frame starts at the target."
+    "transition(id, target, milliseconds, window, cx)": "Animate a numeric value with the standard cubic B\u00e9zier curve (0.4, 0, 0.2, 1). The first frame starts at the target. Reduced motion applies the target immediately."
   }
 }

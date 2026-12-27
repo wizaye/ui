@@ -11,6 +11,39 @@ pub enum Theme {
 
 impl Global for Theme {}
 
+#[derive(Clone, Copy)]
+pub struct Design {
+    pub font: &'static str,
+    pub accent: u32,
+    pub radius: f32,
+    pub spacing: f32,
+    pub bars: bool,
+}
+impl Global for Design {}
+impl Default for Design {
+    fn default() -> Self {
+        Self {
+            font: "Geist",
+            accent: 0x3b82f6,
+            radius: 12.,
+            spacing: 16.,
+            bars: false,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Controls {
+    pub rtl: bool,
+    pub pointer: bool,
+}
+impl Global for Controls {}
+impl Controls {
+    pub fn current(cx: &App) -> Self {
+        cx.try_global::<Self>().copied().unwrap_or_default()
+    }
+}
+
 pub struct Palette {
     pub background: Rgba,
     pub foreground: Rgba,

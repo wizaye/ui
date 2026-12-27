@@ -26,7 +26,27 @@ pub fn connect(cx: &mut App) {
             if event.origin() != origin || event.source().as_ref() != Some(parent.as_ref()) {
                 return;
             }
-            let mode = match event.data().as_string().as_deref() {
+            if let Ok(bytes) = event.data().dyn_into::<js_sys::Uint8Array>() {
+                if bytes.length() <= 1_000_000 {
+                    app.update(|cx| {
+                        let _ = cx
+                            .text_system()
+                            .add_fonts(vec![std::borrow::Cow::Owned(bytes.to_vec())]);
+                    });
+                }
+                return;
+            }
+            let data = event.data().as_string();
+            if let Some(config) = data.as_deref().and_then(|s| s.strip_prefix("gpui:design:")) {
+                if let Some(style) = dashboard_style(config) {
+                    app.update(|cx| {
+                        cx.set_global(style);
+                        cx.refresh_windows();
+                    });
+                }
+                return;
+            }
+            let mode = match data.as_deref() {
                 Some("gpui:light") => Theme::Light,
                 Some("gpui:dark") => Theme::Dark,
                 _ => return,
@@ -62,4 +82,27 @@ pub fn first_frame() {
     if let Ok(Some(parent)) = window.parent() {
         let _ = parent.post_message(&"gpui:painted".into(), &window.location().origin().unwrap());
     }
+}
+
+fn dashboard_style(
+    config: &str,
+) -> Option<gpui_ui_registry::components::block_dashboard::DashboardStyle> {
+    let mut values = config.split(',');
+    let family = values.next()?;
+    let &(_, font) = gpui_ui_registry::FONT_NAMES
+        .iter()
+        .find(|(_, name)| *name == family)?;
+    let accent = u32::from_str_radix(values.next()?, 16).ok()?;
+    let radius = values.next()?.parse::<u8>().ok()?.min(24) as f32;
+    let spacing = values.next()?.parse::<u8>().ok()?.clamp(10, 20) as f32;
+    let bars = values.next()? == "bar";
+    Some(
+        gpui_ui_registry::components::block_dashboard::DashboardStyle {
+            font,
+            accent,
+            radius,
+            spacing,
+            bars,
+        },
+    )
 }

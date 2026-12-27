@@ -1,6 +1,7 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() {
+    generate_fonts();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
     println!("cargo:rerun-if-changed={}", root.display());
     let mut modules = String::new();
@@ -104,6 +105,52 @@ fn main() {
     fs::write(
         PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("catalog.rs"),
         output,
+    )
+    .unwrap();
+}
+
+fn generate_fonts() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fonts");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let catalog: Vec<serde_json::Value> =
+        serde_json::from_slice(&fs::read(root.join("catalog.json")).unwrap()).unwrap();
+    let mut names = String::new();
+    let mut assets = String::new();
+    for entry in catalog {
+        let id = entry["id"].as_str().unwrap();
+        let family = entry["name"].as_str().unwrap();
+        names.push_str(&format!("({id:?},{family:?}),"));
+        assets.push_str(&format!("{id:?} => Some(({family:?}, vec!["));
+        for file in entry["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .chain([&entry["license"]])
+        {
+            let file = file.as_str().unwrap();
+            let output = if file == "Geist-OFL.txt" {
+                "OFL.txt"
+            } else {
+                file
+            };
+            assets.push_str(&format!(
+                "({output:?},include_bytes!({:?}).as_slice()),",
+                root.join(file)
+            ));
+        }
+        assets.push_str("])),");
+    }
+    fs::write(
+        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("fonts.rs"),
+        format!(
+            r#"
+        pub const FONT_NAMES: &[(&str,&str)] = &[{names}];
+        #[cfg(feature="starter")]
+        pub fn font_assets(id:&str)->Option<(&'static str,Vec<(&'static str,&'static [u8])>)> {{
+            match id {{ {assets} _ => None }}
+        }}
+    "#
+        ),
     )
     .unwrap();
 }

@@ -35,9 +35,17 @@ const changelog = defineCollections({
   async: false,
   schema: pageSchema.extend({
     date: z.iso.date().or(z.date()),
+    announcement: z.string().optional(),
   }),
 });
 
 export const changelogSource = loader(changelog.toFumadocsSource(), {
   baseUrl: '/changelog',
 });
+
+export function releases() {
+  return changelogSource.getPages().sort((a,b) =>
+    new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
+    || Number(Boolean(b.data.announcement)) - Number(Boolean(a.data.announcement))
+    || a.url.localeCompare(b.url));
+}

@@ -2,17 +2,19 @@
 
 import { useTheme } from 'fumadocs-ui/provider/base';
 import { useEffect, useRef, useState } from 'react';
+import { loadFont } from '@/lib/fonts';
 import { flushSync } from 'react-dom';
 
-type Props = { name: string; version: string; compact?: boolean; height?: number };
+type Props = { name: string; version: string; compact?: boolean; height?: number; design?: string };
 type Status = 'waiting' | 'manual' | 'loading' | 'ready' | 'error';
 
 export function ComponentPreview(props: Props) {
   return <Preview key={`${props.name}-${props.version}`} {...props} />;
 }
 
-function Preview({ name, version, compact, height }: Props) {
+function Preview({ name, version, compact, height, design }: Props) {
   const container = useRef<HTMLDivElement>(null);
+  const sentFonts = useRef(new Set<string>());
   const frame = useRef<HTMLIFrameElement>(null);
   const { resolvedTheme, setTheme } = useTheme();
   const previewTheme = useRef<string | undefined>(undefined);
@@ -56,7 +58,23 @@ function Preview({ name, version, compact, height }: Props) {
     if (!active || !iframe) return;
     const origin = window.location.origin;
 
+    let disposed = false;
+    async function sendDesign() {
+      if (!design) return;
+      const family = design.split(',')[0];
+      const request = loadFont(family);
+      if (request && !sentFonts.current.has(family)) {
+        const bytes = await request;
+        if (disposed) return;
+        if (!sentFonts.current.has(family)) {
+          iframe?.contentWindow?.postMessage(new Uint8Array(bytes), origin);
+          sentFonts.current.add(family);
+        }
+      }
+      iframe?.contentWindow?.postMessage('gpui:design:' + design, origin);
+    }
     function sendTheme() {
+      sendDesign().catch(() => { if (!disposed) setStatus('error'); });
       if (resolvedTheme === 'light' || resolvedTheme === 'dark') {
         previewTheme.current = resolvedTheme;
         iframe?.contentWindow?.postMessage(`gpui:${resolvedTheme}`, origin);
@@ -66,7 +84,7 @@ function Preview({ name, version, compact, height }: Props) {
     function receive(event: MessageEvent) {
       if (event.origin !== origin || event.source !== iframe?.contentWindow) return;
       switch (event.data) {
-        case 'gpui:ready': sendTheme(); break;
+        case 'gpui:ready': sentFonts.current.clear(); sendTheme(); break;
         case 'gpui:painted': setStatus('ready'); break;
         case 'gpui:error': setStatus('error'); break;
       }
@@ -80,16 +98,18 @@ function Preview({ name, version, compact, height }: Props) {
       flushSync(() => setTheme(mode));
     }
 
+
     window.addEventListener('message', receive);
     iframe.addEventListener('gpui:light', onToggle);
     iframe.addEventListener('gpui:dark', onToggle);
-    if (previewTheme.current !== resolvedTheme) sendTheme();
+    if (design || previewTheme.current !== resolvedTheme) sendTheme();
     return () => {
+      disposed = true;
       window.removeEventListener('message', receive);
       iframe.removeEventListener('gpui:light', onToggle);
       iframe.removeEventListener('gpui:dark', onToggle);
     };
-  }, [active, resolvedTheme, setTheme]);
+  }, [active, resolvedTheme, setTheme, design]);
 
   return (
     <div ref={container} style={{ height }} className={`not-prose relative flex items-center justify-center overflow-hidden bg-fd-background text-sm ${compact ? 'h-32' : 'h-48'}`}>

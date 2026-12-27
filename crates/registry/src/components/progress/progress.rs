@@ -49,7 +49,13 @@ impl Progress {
 
 impl RenderOnce for Progress {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let visible = transition(self.id.clone(), self.percent, 150, window, cx);
+        let visible = transition(
+            self.id.clone(),
+            self.percent,
+            crate::primitives::motion::MODERATE_MS,
+            window,
+            cx,
+        );
         let colors = Theme::current(cx).palette();
         div()
             .id(self.id)

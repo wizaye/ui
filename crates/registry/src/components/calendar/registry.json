@@ -2,6 +2,7 @@
   "title": "Calendar",
   "description": "Pick a date or a range. Use the month and year menus to jump to a specific date.",
   "registryDependencies": [
+    "motion",
     "theme"
   ],
   "dependencies": {

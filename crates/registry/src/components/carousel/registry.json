@@ -3,6 +3,7 @@
   "description": "Move through a row of slides using arrow controls or a drag.",
   "previewHeight": 320,
   "registryDependencies": [
+    "motion",
     "icons",
     "theme",
     "touch"

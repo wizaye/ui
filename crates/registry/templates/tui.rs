@@ -17,23 +17,42 @@ fn main() -> io::Result<()> {
         ];
         let mut state = ListState::default().with_selected(Some(0));
         let accent = Color::Rgb(155, 136, 255);
+        let start = std::time::Instant::now();
         loop {
             terminal.draw(|frame| {
                 let [top, progress, body, keys] = Layout::vertical([
-                    Constraint::Length(2),
+                    Constraint::Length(if frame.area().height >= 18 { 4 } else { 2 }),
                     Constraint::Length(1),
                     Constraint::Min(1),
                     Constraint::Length(1),
                 ])
                 .margin(1)
                 .areas(frame.area());
-                frame.render_widget(
-                    Paragraph::new(Line::from(vec![
-                        " ◈ ORBIT  ".bold().fg(accent),
-                        " /  Product launch".bold(),
-                    ])),
-                    top,
-                );
+                if top.height >= 4 && top.width >= 31 {
+                    let rows = [
+                        "  ___  ___  ___ ___ _____",
+                        " / _ \\| _ \\| _ )_ _|_   _|",
+                        " \\___/|_|_\\|___/___| |_|",
+                    ];
+                    let tick = start.elapsed().as_millis() / 110;
+                    let lines = rows
+                        .iter()
+                        .enumerate()
+                        .map(|(i, row)| {
+                            Line::from((*row).bold().fg(if tick == i as u128 {
+                                Color::White
+                            } else {
+                                accent
+                            }))
+                        })
+                        .collect::<Vec<_>>();
+                    frame.render_widget(Paragraph::new(lines), top);
+                } else {
+                    frame.render_widget(
+                        Paragraph::new("ORBIT / Product launch").bold().fg(accent),
+                        top,
+                    );
+                }
                 let done = tasks.iter().filter(|(_, done)| *done).count();
                 frame.render_widget(
                     Gauge::default()
@@ -62,6 +81,11 @@ fn main() -> io::Result<()> {
                     keys,
                 );
             })?;
+            if start.elapsed().as_millis() < 330
+                && !event::poll(std::time::Duration::from_millis(110))?
+            {
+                continue;
+            }
             let Event::Key(key) = event::read()? else {
                 continue;
             };

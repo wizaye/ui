@@ -222,3 +222,9 @@ Use `crates/registry/src/components/ai_<name>/` and set `"section": "ai"` in the
 Give a reusable block a `block_` prefix, set `"section": "blocks"` in its registry metadata and add its short name to [Blocks navigation](apps/web/content/docs/blocks/meta.json). The desktop templates and the live workspace preview share [one implementation](crates/registry/src/components/block_workspace/block_workspace.rs).
 
 Run `cargo run -p gpui-ui -- new` to test the interactive picker. In a multi-window project, open a project twice, toggle a task in each window and close and reopen the detached window. Verify the counts stay in sync and the filters stay independent.
+
+## Design reviews
+
+Read [DESIGN.md](DESIGN.md) and run the [GPUI design checklist](.agents/skills/gpui-design/SKILL.md) on each iteration. Codex users can invoke `$gpui-design`. The checklist also works as a manual review without installing companion skills.
+
+Test the interactive starter with `cargo run -p gpui-ui --bin gpui-ui -- new`. Set `GPUI_UI_REDUCED_MOTION=1` to disable the progress animation. Check that Esc cancels before any files are written. Set `NO_COLOR=1` for the plain picker.

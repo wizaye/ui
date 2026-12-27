@@ -1,14 +1,14 @@
+use crate::primitives::motion::FAST_SPRING;
 use std::sync::Arc;
 
 use gpui::{
     AnimationExt, AnyElement, App, Div, ElementId, Entity, FontWeight, Pixels, SharedString,
-    SpringAnimation, SpringConfig, Window, div, prelude::*, px,
+    SpringAnimation, Window, div, prelude::*, px,
 };
 
 use crate::primitives::theme::ActiveTheme;
 
 /// (damping = 2 * sqrt(stiffness)), so the tint eases in and out without flicker.
-const HOVER_SPRING: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 /// A head cell's height (`h-10`).
 const HEAD_HEIGHT: Pixels = px(40.0);
 /// A cell's padding (`p-2`) and line height (`text-sm`).
@@ -280,7 +280,7 @@ impl RenderOnce for Table {
                     })
                     .with_spring(
                         child_id(id, format!("row-tint-{ix}")),
-                        SpringAnimation::new(HOVER_SPRING).to(is_hovered),
+                        SpringAnimation::new(FAST_SPRING).to(is_hovered),
                         move |this, phase| {
                             this.bg(row_hover.opacity(phase.interpolate_clamped(0.0, 1.0)))
                         },

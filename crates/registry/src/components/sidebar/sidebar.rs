@@ -1,3 +1,4 @@
+use crate::primitives::motion::{CONTROL_SPRING, PANEL_SPRING};
 use std::{
     f32::consts::{FRAC_PI_2, PI},
     rc::Rc,
@@ -6,8 +7,8 @@ use std::{
 
 use gpui::{
     AnimationExt, AnyElement, App, BoxShadow, ClickEvent, ElementId, Entity, FontWeight, Hsla,
-    PathBuilder, Pixels, SharedString, SpringAnimation, SpringConfig, Transformation, Window,
-    black, canvas, div, point, prelude::*, px, radians, rems, svg,
+    PathBuilder, Pixels, SharedString, SpringAnimation, Transformation, Window, black, canvas, div,
+    point, prelude::*, px, radians, rems, svg,
 };
 
 use crate::components::popover::Side;
@@ -24,9 +25,7 @@ const GROUP_LABEL_HEIGHT: Pixels = px(32.0);
 
 /// 2 * sqrt(stiffness)), so the width settles in ~200ms without overshooting, and a toggle
 /// mid-animation turns around smoothly.
-const COLLAPSE_SPRING: SpringConfig = SpringConfig::new(625.0, 50.0, 1.0);
 /// Opening a submenu or a collapsible group, and turning its chevron.
-const OPEN_SPRING: SpringConfig = SpringConfig::new(400.0, 40.0, 1.0);
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
@@ -344,7 +343,7 @@ impl SidebarMenuButton {
                     .ml_auto()
                     .with_spring(
                         ElementId::NamedChild(Arc::new(id.clone()), "chevron".into()),
-                        SpringAnimation::new(OPEN_SPRING).to(open),
+                        SpringAnimation::new(PANEL_SPRING).to(open),
                         move |this, phase| {
                             this.child(chevron_right(
                                 text,
@@ -519,7 +518,7 @@ impl SidebarMenuButton {
                     })
                     .child(div().size(px(16.0)).with_spring(
                         ElementId::NamedChild(Arc::new(id), "chevron-action".into()),
-                        SpringAnimation::new(OPEN_SPRING).to(open),
+                        SpringAnimation::new(PANEL_SPRING).to(open),
                         move |this, phase| {
                             this.child(chevron_right(
                                 accent_fg,
@@ -970,7 +969,7 @@ impl RenderOnce for Sidebar {
                             )
                             .with_spring(
                                 child_id(format!("group-label-{ix}")),
-                                SpringAnimation::new(COLLAPSE_SPRING).to(collapsed),
+                                SpringAnimation::new(CONTROL_SPRING).to(collapsed),
                                 |this, phase| {
                                     let phase = phase.interpolate_clamped(0.0, 1.0);
                                     this.mt(-GROUP_LABEL_HEIGHT * phase).opacity(1.0 - phase)
@@ -1063,7 +1062,7 @@ impl RenderOnce for Sidebar {
             // A freshly mounted spring starts at its target, so the sidebar doesn't animate in.
             .with_spring(
                 width_id,
-                SpringAnimation::new(COLLAPSE_SPRING).to(hidden),
+                SpringAnimation::new(CONTROL_SPRING).to(hidden),
                 move |this, phase| {
                     // A floating sidebar's padding sits outside the panel's own width.
                     let pad = if padded { px(16.0) } else { px(0.0) };
@@ -1122,7 +1121,7 @@ fn group_label(
         .when(toggle, |this| {
             this.child(div().flex_none().size(px(16.0)).with_spring(
                 ElementId::NamedChild(Arc::new(chevron_id), "turn".into()),
-                SpringAnimation::new(OPEN_SPRING).to(open),
+                SpringAnimation::new(PANEL_SPRING).to(open),
                 move |this, phase| {
                     this.child(chevron_right(fg, phase.interpolate_clamped(0.0, FRAC_PI_2)))
                 },
@@ -1161,7 +1160,7 @@ fn expand(
         .child(div().flex_none().child(content))
         .with_spring(
             id,
-            SpringAnimation::new(OPEN_SPRING).to(open),
+            SpringAnimation::new(PANEL_SPRING).to(open),
             move |this, phase| match measured {
                 Some(full) => this
                     .h(phase.interpolate_clamped(px(0.0), full))

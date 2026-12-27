@@ -97,7 +97,7 @@ html > body[data-scroll-locked] {
 
 /* Keep Fumadocs' Shiki tokens, scroll viewport and copy feedback. */
 #nd-page {
-  --code-surface: hsl(240 5% 97.5%);
+  --code-surface: var(--color-fd-background);
   --code-border: hsl(240 6% 90%);
   --code-hover: hsl(240 5% 96%);
 }
@@ -129,12 +129,14 @@ html > body[data-scroll-locked] {
 .source-action button {
   cursor: pointer;
   border-radius: 0.45rem;
-  transition: background-color 150ms, color 150ms;
+  transition: background-color var(--ui-moderate), color var(--ui-moderate);
 }
 
+@media (hover: hover) {
 #nd-page .shiki button:hover {
   background: var(--color-fd-background);
   color: var(--color-fd-foreground);
+}
 }
 
 #nd-page .shiki button[data-checked] {
@@ -166,8 +168,10 @@ html > body[data-scroll-locked] {
   overflow-wrap: anywhere;
 }
 
+@media (hover: hover) {
 .registry-source > summary:hover {
   background: var(--code-surface);
+}
 }
 
 #nd-page :is(.demo-block, .registry-source) figure.shiki {
@@ -213,8 +217,10 @@ html > body[data-scroll-locked] {
   box-shadow: 0 1px 3px #0001, 0 1px 2px -1px #0001;
 }
 
+@media (hover: hover) {
 .source-action button:hover {
   background: var(--code-hover);
+}
 }
 
 .source-action button:focus-visible {
@@ -227,3 +233,58 @@ html > body[data-scroll-locked] {
     transition: none;
   }
 }
+
+:root {
+  --ui-response:cubic-bezier(.2,.8,.2,1);
+  --ui-fast:80ms var(--ui-response);
+  --ui-moderate:160ms var(--ui-response);
+  --ui-slow:240ms cubic-bezier(.22,1.12,.36,1);
+  --ui-raised:0 1px 2px #0001,0 4px 12px #0001;
+  --ui-input:color-mix(in srgb,var(--color-fd-foreground) 52%,var(--color-fd-background));
+  --ui-title:600 clamp(34px,4vw,48px)/1.08 var(--font-sans);
+}
+:root:not(.dark) {--color-fd-muted-foreground:#595959}
+:where(main,nav,aside,dialog) :is(a,button,select,input,summary):focus-visible {
+  outline:2px solid var(--color-fd-foreground);outline-offset:2px
+}
+[data-choices] {position:relative;isolation:isolate}
+[data-glide] {position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;opacity:0;z-index:-1;border-radius:7px;background:color-mix(in srgb,var(--color-fd-foreground) 9%,transparent)}
+[data-choices]>button {cursor:pointer;flex-shrink:0}
+[data-choices]>button:focus-visible {outline-offset:-2px}
+[data-choices]>button[aria-pressed=true] {text-shadow:0.24px 0 currentColor}
+:where(dialog,[role=dialog],[role=menu],aside) {overscroll-behavior:contain}
+:where(main,nav) .lucide {stroke-width:1.75}
+[dir=rtl] .lucide-arrow-right {scale:-1 1}
+@media(hover:hover){
+  [data-choices]>button:hover {color:var(--color-fd-foreground)}
+  [data-choices]>button:not([aria-pressed=true]):hover {background:transparent}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-glide] {transition:opacity var(--ui-fast)}
+  :where(main) :is(button,a[role=button]) {transition:scale var(--ui-fast),background-color var(--ui-moderate),color var(--ui-moderate)}
+  :where(main) button:not(:disabled):active {scale:.98}
+}
+@media(prefers-reduced-motion:reduce){
+  :root {--ui-fast:0s;--ui-moderate:0s;--ui-slow:0s}
+  main *,main *::before,main *::after {transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
+}
+@media(pointer:coarse){main :is(input,textarea,select) {font-size:16px!important}}
+
+
+/* Samples of a critically damped response and the longer panel settle. */
+@supports (transition-timing-function:linear(0,1)) {
+  :root {--ui-response:linear(0,.159,.416,.636,.792,.889,.944,.974,.99,.997,1)}
+  @media(prefers-reduced-motion:no-preference) {
+    :root {--ui-slow:240ms linear(0,.144,.412,.667,.848,.957,1.009,1.022,1.016,1.005,1)}
+  }
+}
+#nd-page .demo-block {background:var(--color-fd-background)}
+#nd-page .install-tabs [role=tab] {min-height:36px}
+#nd-page .install-tabs [role=tab][aria-selected=true] {text-shadow:.24px 0 currentColor}
+#nd-page .install-tabs [role=tablist] {overscroll-behavior-inline:contain}
+#nd-page .install-tabs [role=tab]:focus-visible {outline-offset:-2px}
+#nd-page .shiki .fd-scroll-container {overscroll-behavior-inline:contain}
+#nd-page .registry-source > summary {min-height:40px}
+#nd-page h1 {letter-spacing:-.04em;text-wrap:balance}
+#nd-page .prose p {text-wrap:pretty}
+main:not(#nd-page) {min-width:0}

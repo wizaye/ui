@@ -63,9 +63,51 @@ cd ..
 
 If you already have the repository, run the install command from its root. The CLI bundles the registry at build time. Reinstall it after pulling changes.
 
+## Get Code from Studio
+
+Open [Studio](/create) to explore examples or preview the native dashboard. Choose a preset, adjust its style, and select any extra components. **Get Code** saves the current configuration and opens three export options. The preset is public to anyone with its link.
+
+### New Project
+
+Choose a project name and template. Enable pointer cursors, a Cargo workspace or right-to-left layout as needed. Copy either a prompt for a coding assistant or a command for Cargo or the standalone CLI.
+
+```sh
+cargo gpui-ui init studio --preset "<saved composer URL>" --template dashboard
+cd studio
+cargo run
+```
+
+Use `--template single-window`, `--template multi-window`, or `--template counter` for other views. `--workspace` puts the application under `app/`. `--rtl` mirrors supported layouts and buttons. It does not translate text. `--pointer` enables the hand cursor on buttons.
+
+The CLI verifies the downloaded settings before creating your project. It bundles the selected font and local Rust source. For a bare preset ID, set `GPUI_UI_URL` to the server origin (default `http://localhost:3000`). For an offline start, use `cargo gpui-ui init studio`.
+
+### Existing Project
+
+Run **Full preset** inside your application first. It adds missing components and keeps your existing files. If the CLI cannot identify the startup closure, add `gpui_preset::configure(cx);` inside your application startup. Earlier copies of the theme primitive need the new `Design` and `Controls` types.
+
+```sh
+cargo gpui-ui apply --preset "<saved composer URL>"
+cargo gpui-ui apply --preset "<saved composer URL>" --only theme
+cargo gpui-ui apply --preset "<saved composer URL>" --only fonts
+```
+
+The CLI tracks settings in `gpui-ui.json`. If you edit `src/gpui_preset.rs`, it stops before overwriting your changes. Project-specific controls and the window layout stay in place.
+
+### Theme
+
+Copy the Rust `Design` tokens to apply settings by hand. Register the selected font and call `cx.set_global(THEME)` before opening a window.
+
 ## Create an app
 
-Run `gpui-ui new` to choose a project name and [app template](/docs/templates). Use Enter to confirm the name, arrow keys to select a starter, Tab to go back and Esc to cancel. You can also pass the template directly. The counter starter includes [Button](/docs/components/button) and its shared primitives.
+Run the interactive setup in a terminal.
+
+```sh
+cargo gpui-ui new
+```
+
+Enter your project name, then use the arrow keys and Enter to choose an [app template](/docs/templates). When the feature list appears, use Space to toggle options such as a Cargo workspace. Press Enter to continue or Esc to cancel. The CLI prints the commands to run your app.
+
+You can also pass the template directly. The counter starter includes [Button](/docs/components/button) and its shared primitives.
 
 ```sh
 gpui-ui new my-app --template counter

@@ -1,8 +1,9 @@
+use crate::primitives::motion::CONTROL_SPRING;
 use crate::primitives::theme::Theme;
 use chrono::{Datelike, Duration, Local, Months, NaiveDate};
 use gpui::{
     AnimationExt, App, ElementId, Entity, FontWeight, PathBuilder, Rgba, Role, SpringAnimation,
-    SpringConfig, Window, canvas, div, point, prelude::*, px,
+    Window, canvas, div, point, prelude::*, px,
 };
 use std::rc::Rc;
 
@@ -51,7 +52,6 @@ type RangeHandler = Rc<dyn Fn(DateRange, &mut Window, &mut App)>;
 type DayNote = Rc<dyn Fn(NaiveDate) -> Option<String>>;
 
 const DAY_SIZE: f32 = 28.;
-const EASE: SpringConfig = SpringConfig::new(900., 60., 1.);
 const GRID_GAP: f32 = 4.;
 
 #[derive(IntoElement)]
@@ -615,7 +615,7 @@ impl MonthView<'_> {
                 })
                 .with_spring(
                     key,
-                    SpringAnimation::new(EASE).to(over as u8 as f32),
+                    SpringAnimation::new(CONTROL_SPRING).to(over as u8 as f32),
                     move |s, t| s.bg(secondary.opacity(t)),
                 )
         };
@@ -883,7 +883,7 @@ impl MonthView<'_> {
             })
             .with_spring(
                 "selection",
-                SpringAnimation::new(EASE).to(is_selected as u8 as f32),
+                SpringAnimation::new(CONTROL_SPRING).to(is_selected as u8 as f32),
                 move |s, t| {
                     s.bg(primary.opacity(t))
                         .text_color(foreground.blend(background.opacity(t)))
@@ -915,7 +915,7 @@ impl MonthView<'_> {
             .child(face)
             .with_spring(
                 key,
-                SpringAnimation::new(EASE)
+                SpringAnimation::new(CONTROL_SPRING)
                     .to(((over || is_today) && !in_range && !is_selected) as u8 as f32),
                 move |s, t| s.bg(secondary.opacity(t)),
             );

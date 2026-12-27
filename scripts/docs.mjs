@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch } from 'node:fs';
+import { cpSync, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, watch } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -100,6 +100,7 @@ function build(rebuildPreview = true) {
     run('trunk', ['build', ...(mode === 'build' ? ['--release'] : [])], join(root, 'apps/previews'));
     compiledExamples = examples;
   }
+  cpSync(join(root, 'crates/registry/fonts'), join(web, 'public/typefaces'), {recursive:true});
   publish(items);
   console.log('Published registry and documentation for', items.map(item => item.name).join(', '));
 }
@@ -122,6 +123,13 @@ if (mode === 'dev' || mode === 'build') await setup();
 build();
 
 if (mode === 'dev' || mode === 'build') {
+  if (mode === 'dev') {
+    const {presetServer} = await import('./presets.mjs');
+    const names = new Set(loadRegistry().filter(item=>item.type==='component').map(item=>item.name));
+    const server = presetServer(names);
+    await new Promise((resolve,reject)=>server.once('error', reject).listen(0,'127.0.0.1',resolve));
+    env.GPUI_DEV_PRESETS = 'http://127.0.0.1:' + server.address().port;
+  }
   const next = spawn(process.execPath, [join(web, 'node_modules/next/dist/bin/next'), mode], {
     cwd: web, env, stdio: 'inherit',
   });

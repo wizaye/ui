@@ -1,0 +1,21 @@
+{
+  "title": "Analytics dashboard",
+  "section": "blocks",
+  "description": "A dashboard with a collapsible sidebar, interactive traffic chart and project table.",
+  "previewHeight": 660,
+  "registryDependencies": [
+    "chart",
+    "icon",
+    "icons",
+    "theme"
+  ],
+  "usage": [
+    "use crate::components::block_dashboard::{Dashboard, DashboardStyle};",
+    "let dashboard = cx.new(|_| Dashboard::default());"
+  ],
+  "composition": "[Customize this dashboard](/create) and save the preset. Copy the Cargo command to scaffold an app with the selected fonts and settings. For a manual install, register the font with GPUI or install it on the target machine. The dashboard uses local sample data.",
+  "api": {
+    "Dashboard::default()": "Create the analytics view with sample projects.",
+    "DashboardStyle": "Configure the font, accent, radius, spacing and chart type. Register it using cx.set_global before creating the dashboard."
+  }
+}

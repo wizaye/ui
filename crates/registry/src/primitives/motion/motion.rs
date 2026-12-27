@@ -1,7 +1,19 @@
 use gpui::{App, ElementId, Window};
 
-/// Critically damped spring for quick control state changes.
-pub const CONTROL_SPRING: gpui::SpringConfig = gpui::SpringConfig::new(900., 60., 1.);
+// Critically damped springs reach about 90% displacement after 4 / omega.
+// Match the web response tiers without depending on native refresh rate.
+pub const FAST_MS: u64 = 80;
+pub const MODERATE_MS: u64 = 160;
+pub const SLOW_MS: u64 = 240;
+
+const fn response(milliseconds: u64) -> gpui::SpringConfig {
+    let omega = 4000. / milliseconds as f32;
+    gpui::SpringConfig::new(omega * omega, 2. * omega, 1.)
+}
+
+pub const FAST_SPRING: gpui::SpringConfig = response(FAST_MS);
+pub const CONTROL_SPRING: gpui::SpringConfig = response(MODERATE_MS);
+pub const PANEL_SPRING: gpui::SpringConfig = response(SLOW_MS);
 use std::{cell::Cell, time::Duration};
 
 #[derive(Clone, Copy)]
@@ -94,6 +106,14 @@ pub fn transition(
     });
     let (origin, motion) = state.read(cx);
     let mut transition = motion.get();
+    if cx.reduce_motion() || milliseconds == 0 {
+        motion.set(Transition {
+            from: target,
+            to: target,
+            start: Duration::ZERO,
+        });
+        return target;
+    }
     let current = transition.advance(
         target,
         now.saturating_duration_since(*origin),

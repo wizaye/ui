@@ -9,3 +9,6 @@ apps/web/content/docs/theming.mdx
 apps/web/content/docs/ai/*.mdx
 !apps/web/content/docs/ai/index.mdx
 apps/web/content/docs/blocks/*.mdx
+.gpui-ui/
+/apps/web/public/typefaces/
+.*

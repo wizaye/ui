@@ -27,7 +27,7 @@ fn resolve(
 }
 
 // Parse declarations before appending so comments and unrelated modules stay intact.
-fn declarations(path: &Path, names: &[&str]) -> Result<String> {
+pub(crate) fn declarations(path: &Path, names: &[&str]) -> Result<String> {
     let original = if path.try_exists()? {
         fs::read_to_string(path)?
     } else {

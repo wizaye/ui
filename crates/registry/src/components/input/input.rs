@@ -11,6 +11,7 @@
 //! let text = email.read(cx).text();
 //! ```
 
+use crate::primitives::motion::FAST_SPRING;
 use std::{ops::Range, time::Duration};
 
 use gpui::{
@@ -18,8 +19,8 @@ use gpui::{
     ElementId, ElementInputHandler, Entity, EntityInputHandler, EventEmitter, FocusHandle,
     Focusable, GlobalElementId, InspectorElementId, KeyDownEvent, LayoutId, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad, Pixels, Point, SharedString,
-    SpringAnimation, SpringConfig, Style, Task, TextAlign, TextRun, UTF16Selection, UnderlineStyle,
-    Window, WrappedLine, div, fill, point, prelude::*, px, relative, size,
+    SpringAnimation, Style, Task, TextAlign, TextRun, UTF16Selection, UnderlineStyle, Window,
+    WrappedLine, div, fill, point, prelude::*, px, relative, size,
 };
 
 use crate::primitives::theme::ActiveTheme;
@@ -28,8 +29,6 @@ const BLINK_INTERVAL: Duration = Duration::from_millis(500);
 const CURSOR_WIDTH: Pixels = px(1.5);
 /// What a password shows in place of each character.
 const MASK: char = '•';
-
-const FOCUS_SPRING: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum InputEvent {
@@ -919,7 +918,7 @@ impl Render for TextInput {
             // The border color and focus ring ease in and out.
             .with_spring(
                 "focus-ring",
-                SpringAnimation::new(FOCUS_SPRING).to(focused && !self.disabled),
+                SpringAnimation::new(FAST_SPRING).to(focused && !self.disabled),
                 move |this, phase| {
                     if !chrome {
                         return this;

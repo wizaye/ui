@@ -195,7 +195,7 @@ export function publish(items, dest = web) {
   const json = (value) => JSON.stringify(value, null, 2) + '\n';
   const index = items.map(({ name, section, type, title, description, previewHeight }) => ({
     name, section, type, title, description, url: '/r/' + name + '.json',
-    ...(section === 'blocks' ? { previewHeight, version } : {}),
+    ...(type === 'component' ? { previewHeight, version } : {}),
   }));
   const outputs = new Map([['public/r/index.json', json(index)]]);
   for (const item of items) {

@@ -1,3 +1,4 @@
+import styles from '@/components/studio.module.css';
 import registry from '@/public/r/index.json';
 import navigation from '@/content/docs/blocks/meta.json';
 import { Gallery } from '@/components/block-viewer';
@@ -14,10 +15,10 @@ export default function Blocks() {
     return { name: item.name, title: item.title, description: item.description, height: item.previewHeight, version: item.version };
   });
   return (
-    <main className="mx-auto w-full max-w-[1240px] px-4 pb-24 md:px-8">
-      <header className="pt-12 pb-9 sm:pt-16">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Building blocks for GPUI</h1>
-        <p className="mt-4 max-w-2xl text-base text-fd-muted-foreground">{metadata.description}</p>
+    <main className={styles.page}>
+      <header className={styles.intro}>
+        <h1>Blocks</h1>
+        <p>Try a full screen, inspect its Rust files and add it to your project.</p>
       </header>
       <Gallery blocks={blocks} />
     </main>

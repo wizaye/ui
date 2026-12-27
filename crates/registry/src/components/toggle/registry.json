@@ -3,6 +3,7 @@
   "description": "Turn an individual toolbar action on or off.",
   "previewHeight": 160,
   "registryDependencies": [
+    "motion",
     "theme"
   ],
   "usage": [

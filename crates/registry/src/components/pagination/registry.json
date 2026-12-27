@@ -3,6 +3,7 @@
   "description": "Move through numbered pages of results.",
   "previewHeight": 170,
   "registryDependencies": [
+    "motion",
     "icons",
     "theme"
   ],

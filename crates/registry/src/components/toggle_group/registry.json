@@ -3,6 +3,7 @@
   "description": "Coordinate single or multiple selections across a row of toggles.",
   "previewHeight": 170,
   "registryDependencies": [
+    "motion",
     "theme",
     "toggle"
   ],

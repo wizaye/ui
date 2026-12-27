@@ -42,7 +42,9 @@ impl RenderOnce for ProjectSummary {
             .p_5()
             .border_1()
             .border_color(t.border)
-            .rounded_xl()
+            .rounded(px(cx
+                .try_global::<crate::primitives::theme::Design>()
+                .map_or(12., |s| s.radius)))
             .bg(t.card)
             .text_color(t.card_foreground)
             .child(

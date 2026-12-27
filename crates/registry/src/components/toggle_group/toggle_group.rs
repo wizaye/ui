@@ -1,3 +1,4 @@
+use crate::primitives::motion::CONTROL_SPRING;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -7,7 +8,7 @@ use std::{
 use gpui::{
     AnimationExt, AnyElement, App, BorderStyle, Bounds, Corners, ElementId, Entity, FocusHandle,
     FontWeight, Hsla, Interpolate, KeyDownEvent, Pixels, SpringAnimation, SpringAnimationElement,
-    SpringConfig, Window, canvas, div, prelude::*, px, quad,
+    Window, canvas, div, prelude::*, px, quad,
 };
 
 use crate::components::toggle::{ToggleSize, ToggleVariant};
@@ -394,8 +395,6 @@ fn toggled(mode: ToggleGroupMode, selected: &[usize], ix: usize) -> Vec<usize> {
     }
 }
 
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
-
 /// The colors a control eases between as it is hovered or changes state.
 #[derive(Clone, Copy, PartialEq)]
 struct Paint {
@@ -479,7 +478,7 @@ fn ease_to<E: IntoElement + 'static>(
     });
     element.with_spring(
         id,
-        SpringAnimation::new(EASE).to(run),
+        SpringAnimation::new(CONTROL_SPRING).to(run),
         move |element, position| {
             let span = run - start;
             let t = if span > 0.0 {

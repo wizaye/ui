@@ -1,4 +1,8 @@
 //! Compile the registry directly from its source tree, including for WASM.
+pub const GEIST: &[u8] = include_bytes!("../fonts/Geist-Regular.ttf");
+pub const GEIST_MEDIUM: &[u8] = include_bytes!("../fonts/Geist-Medium.ttf");
+pub const GEIST_MONO: &[u8] = include_bytes!("../fonts/GeistMono.ttf");
+include!(concat!(env!("OUT_DIR"), "/fonts.rs"));
 include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 
 #[cfg(feature = "starter")]
@@ -15,6 +19,7 @@ mod starter {
     pub const MANIFEST: &str = include_str!("../templates/Cargo.toml.in");
     pub const TUI_MANIFEST: &str = include_str!("../templates/tui.toml.in");
     pub const TUI: &str = include_str!("../templates/tui.rs");
+    pub const DASHBOARD: &str = include_str!("../templates/dashboard.rs");
     pub const MAIN: &str = include_str!("../templates/main.rs");
     pub const DESKTOP: &str = include_str!("../templates/desktop.rs");
     pub const WORKSPACE: &str = include_str!("../templates/workspace.rs");

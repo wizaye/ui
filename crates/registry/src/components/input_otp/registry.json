@@ -3,6 +3,7 @@
   "description": "Enter a short verification code in individually drawn slots.",
   "previewHeight": 180,
   "registryDependencies": [
+    "motion",
     "icons",
     "theme"
   ],

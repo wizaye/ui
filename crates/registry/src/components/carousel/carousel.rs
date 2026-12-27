@@ -1,10 +1,11 @@
+use crate::primitives::motion::PANEL_SPRING;
 use std::rc::Rc;
 
 use std::time::Duration;
 
 use gpui::{
     AnimationExt, AnyElement, App, ElementId, KeyDownEvent, Pixels, ScrollEvent, ScrollSource,
-    SpringAnimation, SpringConfig, TouchPhase, Window, div, prelude::*, px, svg,
+    SpringAnimation, TouchPhase, Window, div, prelude::*, px, svg,
 };
 
 use crate::primitives::icons::{CHEVRON_LEFT, CHEVRON_RIGHT};
@@ -31,7 +32,6 @@ struct Pan {
 
 /// Critically damped (damping = 2 * sqrt(stiffness)), so the track settles in ~300ms without
 /// overshooting past the first or last slide.
-const SLIDE_SPRING: SpringConfig = SpringConfig::new(300.0, 34.64, 1.0);
 
 const NAV_BUTTON: Pixels = px(28.0);
 /// The buttons sit outside the track: `-left-12` / `-right-12`.
@@ -244,7 +244,7 @@ impl RenderOnce for Carousel {
             None => track
                 .with_spring(
                     "track",
-                    SpringAnimation::new(SLIDE_SPRING).to(index as f32),
+                    SpringAnimation::new(PANEL_SPRING).to(index as f32),
                     move |this, position| {
                         if vertical {
                             this.top(-spacing - step * position)

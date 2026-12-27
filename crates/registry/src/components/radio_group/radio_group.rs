@@ -1,14 +1,12 @@
+use crate::primitives::motion::CONTROL_SPRING;
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{
     AnimationExt, AnyElement, App, BoxShadow, ElementId, FocusHandle, FontWeight, Hsla,
-    Interpolate, KeyDownEvent, SharedString, SpringAnimation, SpringConfig, Window, div, point,
-    prelude::*, px,
+    Interpolate, KeyDownEvent, SharedString, SpringAnimation, Window, div, point, prelude::*, px,
 };
 
 use crate::primitives::theme::{ActiveTheme, FocusRing, focus_visible};
-
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
 
 type ChangeHandler = Rc<dyn Fn(&usize, &mut Window, &mut App) + 'static>;
 
@@ -263,7 +261,7 @@ impl RenderOnce for RadioGroup {
                 })
                 .with_spring(
                     "checked",
-                    SpringAnimation::new(EASE).to(checked),
+                    SpringAnimation::new(CONTROL_SPRING).to(checked),
                     move |this, phase| {
                         let t = phase.interpolate_clamped(0.0, 1.0);
                         this.border_color(Hsla::interpolate(idle_border, checked_border, t))
@@ -343,7 +341,7 @@ impl RenderOnce for RadioGroup {
             let (border, primary, input) = (theme.border, theme.primary, theme.input);
             options.push(row.with_spring(
                 ("card", ix),
-                SpringAnimation::new(EASE).to(checked),
+                SpringAnimation::new(CONTROL_SPRING).to(checked),
                 move |this, phase| {
                     if !cards {
                         return this;

@@ -1,5 +1,6 @@
 'use client';
 
+import { ChoiceStrip } from './choice-strip';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
@@ -58,7 +59,7 @@ function SourceBrowser({ name, version }: Pick<Block, 'name' | 'version'>) {
 }
 
 const widths = {desktop: '100%', tablet: '768px', phone: '390px'};
-export function BlockViewer({ name, version, height, gallery = false }: Pick<Block,'name' | 'version' | 'height'> & {gallery?: boolean}) {
+export function BlockViewer({ name, version, height, title, gallery = false }: Pick<Block,'name' | 'version' | 'height'> & {gallery?: boolean; title?: string}) {
   const [code, showCode] = useState(false);
   const [width, resize] = useState<keyof typeof widths>('desktop');
   const [generation, reset] = useState(0);
@@ -76,10 +77,11 @@ export function BlockViewer({ name, version, height, gallery = false }: Pick<Blo
   return (
     <div className={styles.viewer + ' not-prose'}>
       <div className={styles.toolbar}>
-        <div className={styles.segment}>
+        <ChoiceStrip className={styles.segment}>
           <button aria-pressed={!code} onClick={() => showCode(false)}>Preview</button>
           <button aria-pressed={code} onClick={() => showCode(true)}>Code</button>
-        </div>
+        </ChoiceStrip>
+        {title && <Link className={styles.caption} href={'/docs/blocks/' + name.slice(6)}>{title}</Link>}
         <div className={styles.tools}>
           {!code && <>
             <div className={styles.devices}>
@@ -108,19 +110,18 @@ export function BlockViewer({ name, version, height, gallery = false }: Pick<Blo
 export function Gallery({ blocks }: { blocks: Block[] }) {
   const [category, setCategory] = useState('Featured');
   const groups: Record<string, string[]> = {
-    Featured: ['workspace','sidebar','login','signup'],
-    Dashboard: ['workspace','project_summary','task_list'],
+    Featured: ['dashboard','workspace','sidebar','login','signup'],
+    Dashboard: ['dashboard','workspace','project_summary','task_list'],
     Sidebar: ['sidebar'], Login: ['login'], Signup: ['signup'],
   };
   return <>
-    <div className={styles.categories}>
+    <ChoiceStrip className={styles.categories} id="browse">
       {Object.keys(groups).map(key => <button key={key} aria-pressed={key === category} onClick={() => setCategory(key)}>{key}</button>)}
-    </div>
+    </ChoiceStrip>
     {blocks.filter(item => groups[category].includes(item.name.slice(6))).map(block =>
       <section key={block.name} className={styles.entry} id={block.name}>
-        <h2><Link href={'/docs/blocks/' + block.name.slice(6)}>{block.title} <Icon name="expand"/></Link></h2>
-        <p>{block.description}</p>
-        <BlockViewer {...block} gallery/>
+        <h2 className="sr-only">{block.title}</h2>
+        <BlockViewer {...block} title={block.description} gallery/>
       </section>)}
   </>;
 }

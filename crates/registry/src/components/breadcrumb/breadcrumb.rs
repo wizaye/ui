@@ -1,8 +1,9 @@
+use crate::primitives::motion::FAST_SPRING;
 use std::{cell::Cell, rc::Rc, sync::Arc};
 
 use gpui::{
     AnimationExt, AnyElement, App, ElementId, Entity, Hsla, Interpolate, SharedString,
-    SpringAnimation, SpringAnimationElement, SpringConfig, Window, div, prelude::*, px,
+    SpringAnimation, SpringAnimationElement, Window, div, prelude::*, px,
 };
 
 use crate::primitives::icons::{CHEVRON_RIGHT, ELLIPSIS, icon};
@@ -148,8 +149,6 @@ fn chevron_right(color: Hsla) -> impl IntoElement {
     icon(CHEVRON_RIGHT).size(px(14.0)).text_color(color)
 }
 
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
-
 /// The colors a control eases between as it is hovered or changes state.
 #[derive(Clone, Copy, PartialEq)]
 struct Paint {
@@ -233,7 +232,7 @@ fn ease_to<E: IntoElement + 'static>(
     });
     element.with_spring(
         id,
-        SpringAnimation::new(EASE).to(run),
+        SpringAnimation::new(FAST_SPRING).to(run),
         move |element, position| {
             let span = run - start;
             let t = if span > 0.0 {

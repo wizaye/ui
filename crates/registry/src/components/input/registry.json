@@ -3,6 +3,7 @@
   "description": "Edit one line of text with selection, clipboard and IME support.",
   "previewHeight": 200,
   "registryDependencies": [
+    "motion",
     "theme"
   ],
   "usage": [

@@ -1,9 +1,10 @@
+use crate::primitives::motion::FAST_SPRING;
 use std::{cell::Cell, rc::Rc, sync::Arc};
 
 use gpui::{
     AnimationExt, AnyElement, App, Div, ElementId, Entity, FontWeight, Hsla, Interpolate, Pixels,
-    SharedString, SpringAnimation, SpringAnimationElement, SpringConfig, Stateful, Window, div,
-    prelude::*, px, svg,
+    SharedString, SpringAnimation, SpringAnimationElement, Stateful, Window, div, prelude::*, px,
+    svg,
 };
 
 use crate::primitives::icons::{CHEVRON_LEFT, CHEVRON_RIGHT, ELLIPSIS};
@@ -281,8 +282,6 @@ impl RenderOnce for Pagination {
     }
 }
 
-const EASE: SpringConfig = SpringConfig::new(900.0, 60.0, 1.0);
-
 /// The colors a control eases between as it is hovered or changes state.
 #[derive(Clone, Copy, PartialEq)]
 struct Paint {
@@ -366,7 +365,7 @@ fn ease_to<E: IntoElement + 'static>(
     });
     element.with_spring(
         id,
-        SpringAnimation::new(EASE).to(run),
+        SpringAnimation::new(FAST_SPRING).to(run),
         move |element, position| {
             let span = run - start;
             let t = if span > 0.0 {

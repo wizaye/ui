@@ -3,6 +3,7 @@
   "description": "Group navigation links in a panel that collapses to icons.",
   "previewHeight": 650,
   "registryDependencies": [
+    "motion",
     "icons",
     "popover",
     "scroll_area",

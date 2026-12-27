@@ -3,6 +3,7 @@
   "description": "Choose one option from a set of mutually exclusive values.",
   "previewHeight": 200,
   "registryDependencies": [
+    "motion",
     "theme"
   ],
   "usage": [
